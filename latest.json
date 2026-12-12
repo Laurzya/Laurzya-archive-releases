@@ -6,5 +6,9 @@
   "deb": {
     "file": "4.1.1/laurzya-archive_4.1.1_amd64.deb",
     "sha256": "b82a570417773e8b01d2c406c518dc3a60e5aad3968aa98cb23c4d53af645ecb"
+  },
+  "exe": {
+    "file": "4.1.1/laurzya-archive_4.1.1_x64-setup.exe",
+    "sha256": "c7997185311a34a08cb280adb3cfd76dd238310202efaf18cadd7349448623a2"
   }
 }
