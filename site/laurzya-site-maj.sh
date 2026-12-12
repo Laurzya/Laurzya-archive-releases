@@ -49,10 +49,10 @@ for a in remote capture archive boot rootcheck; do
   get "$G/Laurzya-$a-releases/main/laurzya-${a}_latest_amd64.deb" "laurzya-${a}_latest_amd64.deb"
 done
 get "$G/laurzya-drive-releases/main/laurzya-drive_latest_amd64.deb" laurzya-drive_latest_amd64.deb
-for a in remote capture boot rootcheck drive; do
+for a in mail remote capture boot rootcheck drive; do
   get "$B/rpm/laurzya-$a-latest.x86_64.rpm" "laurzya-$a-latest.x86_64.rpm"
 done
-for a in remote boot; do
+for a in remote boot archive; do
   get "$G/Laurzya-$a-releases/main/laurzya-${a}_latest_x64-setup.exe" "laurzya-${a}_latest_x64-setup.exe"
 done
 get "https://github.com/Laurzya/Laurzya-mail-releases/releases/download/v0.16.1/Laurzya.Mail_0.16.1_amd64.deb" laurzya-mail_latest_amd64.deb
