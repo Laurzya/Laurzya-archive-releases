@@ -34,7 +34,7 @@ tar czf "$SAV" -C /var/www --exclude=laurzya/telechargements --exclude=laurzya/w
 echo "Sauvegarde : $SAV"
 
 echo "== 2/5 Nouvelle version du site"
-wget -q --show-progress -O "$TMP/site.tar.gz" "$B/laurzya-site-20261212b.tar.gz"
+wget -q --show-progress -O "$TMP/site.tar.gz" "$B/laurzya-site-20261212c.tar.gz"
 tar tzf "$TMP/site.tar.gz" >/dev/null
 tar xzf "$TMP/site.tar.gz" -C "$WEB" --strip-components=1
 chown -R root:root "$WEB"
