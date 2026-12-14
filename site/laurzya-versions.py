@@ -30,6 +30,14 @@ def rpm(p):
     except Exception:
         return None
 
+def pkg(p):
+    # Paquet FreeBSD : la version est ecrite a cote par le script de mise a jour (fichier .version)
+    try:
+        v = open(p + ".version").read().strip()
+        return v if re.fullmatch(r"[0-9][0-9A-Za-z.+_-]*", v) else None
+    except Exception:
+        return None
+
 def exe(p):
     try:
         b = open(p, "rb").read()
@@ -43,7 +51,8 @@ for a in APPS:
     v = {}
     for key, name, fn in (("deb", f"laurzya-{a}_latest_amd64.deb", deb),
                           ("rpm", f"laurzya-{a}-latest.x86_64.rpm", rpm),
-                          ("exe", f"laurzya-{a}_latest_x64-setup.exe", exe)):
+                          ("exe", f"laurzya-{a}_latest_x64-setup.exe", exe),
+                          ("pkg", f"laurzya-{a}-latest-freebsd-amd64.pkg", pkg)):
         p = os.path.join(T, name)
         if os.path.isfile(p):
             r = fn(p)
