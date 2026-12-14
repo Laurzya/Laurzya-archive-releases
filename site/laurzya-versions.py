@@ -30,6 +30,14 @@ def rpm(p):
     except Exception:
         return None
 
+def pkg(p):
+    # paquet FreeBSD (.pkg = tar compresse zstd) : version lue dans +COMPACT_MANIFEST
+    try:
+        r = subprocess.run(["tar", "--zstd", "-xOf", p, "+COMPACT_MANIFEST"], capture_output=True, check=True, timeout=60)
+        return json.loads(r.stdout).get("version") or None
+    except Exception:
+        return None
+
 def exe(p):
     try:
         b = open(p, "rb").read()
@@ -43,7 +51,8 @@ for a in APPS:
     v = {}
     for key, name, fn in (("deb", f"laurzya-{a}_latest_amd64.deb", deb),
                           ("rpm", f"laurzya-{a}-latest.x86_64.rpm", rpm),
-                          ("exe", f"laurzya-{a}_latest_x64-setup.exe", exe)):
+                          ("exe", f"laurzya-{a}_latest_x64-setup.exe", exe),
+                          ("pkg", f"laurzya-{a}-latest-freebsd-amd64.pkg", pkg)):
         p = os.path.join(T, name)
         if os.path.isfile(p):
             r = fn(p)
