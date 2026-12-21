@@ -1,14 +1,10 @@
 {
-  "version": "4.1.1",
-  "notes": "### Nouveautés\n- Le bouton Contact devient une icône enveloppe à côté du bouton des mises à jour.",
-  "notes_en": "### What’s new\n- The Contact button is now an envelope icon next to the update button.",
-  "notes_es": "### Novedades\n- El botón Contacto es ahora un icono de sobre junto al botón de actualizaciones.",
+  "version": "4.2.0",
+  "notes": "### Nouveautés\n- Images disque ISO et DMG : ouvrez-les comme une archive pour parcourir leur contenu, tout extraire ou une sélection, ouvrir un fichier ou les convertir en ZIP / 7z / tar.gz (lecture seule).",
+  "notes_en": "### What’s new\n- ISO and DMG disk images: open them like an archive to browse their contents, extract everything or a selection, open a file or convert them to ZIP / 7z / tar.gz (read-only).",
+  "notes_es": "### Novedades\n- Imágenes de disco ISO y DMG: ábralas como un archivo comprimido para ver su contenido, extraer todo o una selección, abrir un archivo o convertirlas a ZIP / 7z / tar.gz (solo lectura).",
   "deb": {
-    "file": "4.1.1/laurzya-archive_4.1.1_amd64.deb",
-    "sha256": "b82a570417773e8b01d2c406c518dc3a60e5aad3968aa98cb23c4d53af645ecb"
-  },
-  "exe": {
-    "file": "4.1.1/laurzya-archive_4.1.1_x64-setup.exe",
-    "sha256": "c7997185311a34a08cb280adb3cfd76dd238310202efaf18cadd7349448623a2"
+    "file": "4.2.0/laurzya-archive_4.2.0_amd64.deb",
+    "sha256": "cd97683c02a31c7225cc4171a6e883b1eee54e34b02dcf8dd1aee38b1e85fe48"
   }
 }
