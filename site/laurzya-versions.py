@@ -57,6 +57,12 @@ for a in APPS:
         if os.path.isfile(p):
             r = fn(p)
             if r: v[key] = r
+    # OpenBSD : pkg_add exige le nom exact, la version est donc dans le nom (openbsd/laurzya-<appli>-X.Y.Z.tgz)
+    try:
+        t = [m.group(1) for m in (re.fullmatch(rf"laurzya-{a}-(\d+(?:\.\d+)+)\.tgz", n) for n in os.listdir(T + "/openbsd")) if m]
+    except OSError:
+        t = []
+    if t: v["tgz"] = max(t, key=lambda x: [int(y) for y in x.split(".")])
     out[a] = v
 tmp = WEB + "/.versions.json.tmp"
 with open(tmp, "w") as f:

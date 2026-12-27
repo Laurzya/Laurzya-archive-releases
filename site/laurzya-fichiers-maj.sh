@@ -1,5 +1,5 @@
 #!/bin/bash
-# Met a jour les fichiers a telecharger du site : Debian (.deb), Fedora (.rpm), FreeBSD (.pkg).
+# Met a jour les fichiers a telecharger du site : Debian (.deb), Fedora (.rpm), FreeBSD (.pkg), OpenBSD (.tgz).
 # Ne touche ni aux pages ni aux .exe Windows. A lancer sur le serveur : sudo bash laurzya-fichiers-maj.sh
 set -u
 T=${T:-/var/www/laurzya/telechargements}
@@ -34,6 +34,18 @@ for r in Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive L
   if wget -q -O "$TMP/j.json" "$B/latest-freebsd.json"; then
     installe "laurzya-$a-latest-freebsd-amd64.pkg" "$B/$(lit pkg file)" "$(lit pkg sha256)"
   else echo "PROBLEME : $a FreeBSD (liste illisible)"; OK=0; fi
+done
+# OpenBSD : le nom du fichier doit garder la version (pkg_add refuse un fichier renomme)
+install -d -m 755 "$T/openbsd"
+for r in Laurzya-mail:mail Laurzya-remote:remote Laurzya-capture:capture; do
+  B="$G/${r%%:*}-releases/main"; a=${r##*:}
+  if wget -q -O "$TMP/j.json" "$B/latest-openbsd.json"; then
+    n=$(basename "$(lit tgz file)")
+    case $n in laurzya-$a-[0-9]*.tgz) ;; *) echo "PROBLEME : $a OpenBSD (nom inattendu)"; OK=0; continue ;; esac
+    avant=$OK; OK=1
+    ( T="$T/openbsd"; installe "$n" "$B/$(lit tgz file)" "$(lit tgz sha256)"; [ $OK = 1 ] ) || OK=0
+    if [ $OK = 1 ]; then find "$T/openbsd" -maxdepth 1 -name "laurzya-$a-*.tgz" ! -name "$n" -delete; OK=$avant; fi
+  else echo "ABSENT  $a OpenBSD (pas encore publie)"; fi
 done
 [ -x /usr/local/bin/laurzya-versions ] && /usr/local/bin/laurzya-versions
 [ $OK = 1 ] && echo "TOUT EST BON" || echo "Il y a un PROBLEME ci-dessus : copie-colle ce resultat a Claude."

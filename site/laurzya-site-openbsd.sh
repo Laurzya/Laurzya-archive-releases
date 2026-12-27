@@ -1,25 +1,30 @@
 #!/bin/bash
-# Sur le SERVEUR : met a jour laurzya.com (14/12 : OpenBSD).
-#  - mention « Fonctionne sous OpenBSD · paquet bientot » (FR/EN/ES) sur Laurzya Mail, Remote et Capture
-#    (pages des applis + cartes de la page Telechargements), sans bouton ni fichier a telecharger
-#  - paragraphe OpenBSD de la page Telechargements mis a jour (Scan et Drive encore en essai)
-#  - les fichiers a telecharger et le forum ne sont pas touches
+# Sur le SERVEUR : boutons OpenBSD .tgz (Mail, Remote, Capture) sur laurzya.com, et tous les fichiers a jour.
+# Refuse de changer les pages si un des trois paquets OpenBSD manque.
 # Lancer avec : sudo bash laurzya-site-openbsd.sh
 set -eu
-B=https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/claude/project-thread-857gx7/site
-SITE=laurzya-site-20261214-openbsd.tar.gz
-SHA=b11d239ccefaa7885aaf325e9696cbf4c2b11149347441e1b229015cf76e45b6
+B=https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/claude/project-thread-td4uue/site
+SITE=laurzya-site-20261227-openbsd.tar.gz
+SHA=f0f5d7bf8170b0fffaf79340f10daac82cb4ad4aa7f8df9e65917801a051223e
 WEB=/var/www/laurzya
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 mkdir -p /var/backups/laurzya-site
 
-echo "== 1/3 Sauvegarde du site actuel"
+echo "== 1/4 Fichiers a telecharger"
+wget -q -O "$TMP/v.py" "$B/laurzya-versions.py" && test -s "$TMP/v.py" && install -m 755 "$TMP/v.py" /usr/local/bin/laurzya-versions
+wget -q -O "$TMP/f.sh" "$B/laurzya-fichiers-maj.sh"
+bash "$TMP/f.sh"
+for a in mail remote capture; do
+  ls "$WEB/telechargements/openbsd/laurzya-$a-"*.tgz >/dev/null 2>&1 || { echo "PROBLEME : paquet OpenBSD de $a absent, pages non changees"; exit 1; }
+done
+
+echo "== 2/4 Sauvegarde du site actuel"
 SAV=/var/backups/laurzya-site/site-avant-openbsd-$(date +%Y%m%d-%H%M).tar.gz
 tar czf "$SAV" -C /var/www --exclude=laurzya/telechargements --exclude=laurzya/windows laurzya
 echo "Sauvegarde : $SAV"
 
-echo "== 2/3 Nouvelle version du site"
+echo "== 3/4 Nouvelle version du site"
 wget -q --show-progress -O "$TMP/site.tar.gz" "$B/$SITE"
 echo "$SHA  $TMP/site.tar.gz" | sha256sum -c --quiet - || { echo "PROBLEME : fichier du site abime (empreinte fausse), rien n'a ete change"; exit 1; }
 tar tzf "$TMP/site.tar.gz" >/dev/null
@@ -27,7 +32,7 @@ tar xzf "$TMP/site.tar.gz" -C "$WEB" --strip-components=1
 chown -R root:root "$WEB"
 chmod -R u=rwX,go=rX "$WEB"
 
-echo "== 3/3 Verification"
+echo "== 4/4 Verification"
 OK=1
 for p in index mail remote capture archive boot scan drive pdf linux telechargements confidentialite; do
   c=$(curl -s -o /dev/null -w '%{http_code}' --resolve laurzya.com:443:127.0.0.1 "https://laurzya.com/$p.html" || true)
@@ -39,10 +44,12 @@ done
 n=$(grep -o 'data-i18n="app.obsd"' "$WEB/telechargements.html" | wc -l)
 [ "$n" = "3" ] && echo "OK      3 mentions OpenBSD sur telechargements.html" || { echo "PROBLEME : $n mention(s) OpenBSD sur telechargements.html (3 attendues)"; OK=0; }
 grep -q 'id="openbsd"' "$WEB/telechargements.html" && echo "OK      paragraphe OpenBSD" || { echo "PROBLEME : paragraphe OpenBSD absent"; OK=0; }
-for l in 'Works on OpenBSD' 'Funciona en OpenBSD'; do
-  grep -qF "$l" "$WEB/js/site.js" && echo "OK      traduction : $l" || { echo "PROBLEME : traduction absente ($l)"; OK=0; }
+grep -q '"obsd.5"' "$WEB/js/site.js" && echo "OK      traductions OpenBSD" || { echo "PROBLEME : traductions absentes"; OK=0; }
+for a in mail remote capture; do
+  f=$(basename "$(ls "$WEB/telechargements/openbsd/laurzya-$a-"*.tgz | tail -1)")
+  c=$(curl -s -o /dev/null -w '%{http_code}' --resolve laurzya.com:443:127.0.0.1 "https://laurzya.com/telechargements/openbsd/$f" || true)
+  grep -q "data-obsd=\"$a\"" "$WEB/$a.html" && [ "$c" = "200" ] && echo "OK      bouton OpenBSD : $f" || { echo "PROBLEME : bouton ou fichier OpenBSD de $a (code $c)"; OK=0; }
 done
-if grep -qi 'openbsd[^"]*\.pkg\|telechargements/[^"]*openbsd' "$WEB"/*.html; then echo "PROBLEME : un bouton OpenBSD a ete trouve"; OK=0; else echo "OK      aucun bouton OpenBSD (normal)"; fi
 for p in mail remote capture scan drive; do
   grep -q 'freebsd-amd64.pkg' "$WEB/$p.html" && echo "OK      bouton FreeBSD garde sur $p.html" || { echo "PROBLEME : bouton FreeBSD disparu de $p.html"; OK=0; }
 done
