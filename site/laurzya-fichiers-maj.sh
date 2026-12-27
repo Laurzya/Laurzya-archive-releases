@@ -7,7 +7,7 @@ T=${T:-/var/www/laurzya/telechargements}
 MAIL=0.19.0
 MAIL_DEB=02843f8da4fe2f257fe0dcb2650a66b57d3a182f385f6272740fe16bd3b37bc1
 MAIL_RPM=e61904c4c909407893de96eb496b9748ba93138031ec1cc2bff4c64b98e5bf17
-MAIL_PKG=e12fdad1cc4a917695627cf9ff2a1dfe7b20fbed581afd6a4c2bb4aa0a5beced
+MAIL_PKG=b4a2c928bd7aa4a58a6af0cc1c81d393077d7c8d9078a33259aa0c85192e207f
 [ -d "$T" ] || { echo "PROBLEME : dossier $T absent (es-tu sur le serveur ?)"; exit 1; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 OK=1
