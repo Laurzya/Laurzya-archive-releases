@@ -2,7 +2,7 @@
 # Dans la VM FreeBSD, avec le compte normal : refait et republie les 5 paquets .pkg sans le nom du compte dedans.
 # Memes versions, memes sources : presque rien a recompiler.   sh laurzya-freebsd-refaire.sh
 set -eu
-B=claude/project-thread-td4uue
+B=main
 [ "$(id -u)" != 0 ] || { echo "A lancer avec le compte normal, pas root."; exit 1; }
 for o in git gh cargo perl; do command -v $o >/dev/null || { echo "Outil manquant : $o"; exit 1; }; done
 MANQUE=""

@@ -3,7 +3,7 @@
 # Refuse de changer les pages si un des trois paquets OpenBSD manque.
 # Lancer avec : sudo bash laurzya-site-openbsd.sh
 set -eu
-B=https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/claude/project-thread-td4uue/site
+B=https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site
 SITE=laurzya-site-20261227-openbsd.tar.gz
 SHA=f0f5d7bf8170b0fffaf79340f10daac82cb4ad4aa7f8df9e65917801a051223e
 WEB=/var/www/laurzya
