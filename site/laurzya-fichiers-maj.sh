@@ -1,0 +1,39 @@
+#!/bin/bash
+# Met a jour les fichiers a telecharger du site : Debian (.deb), Fedora (.rpm), FreeBSD (.pkg).
+# Ne touche ni aux pages ni aux .exe Windows. A lancer sur le serveur : sudo bash laurzya-fichiers-maj.sh
+set -u
+T=${T:-/var/www/laurzya/telechargements}
+# Mail est sur les versions GitHub, sans latest.json : version et empreintes a changer ici a chaque sortie.
+MAIL=0.19.0
+MAIL_DEB=02843f8da4fe2f257fe0dcb2650a66b57d3a182f385f6272740fe16bd3b37bc1
+MAIL_RPM=e61904c4c909407893de96eb496b9748ba93138031ec1cc2bff4c64b98e5bf17
+MAIL_PKG=e12fdad1cc4a917695627cf9ff2a1dfe7b20fbed581afd6a4c2bb4aa0a5beced
+[ -d "$T" ] || { echo "PROBLEME : dossier $T absent (es-tu sur le serveur ?)"; exit 1; }
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+OK=1
+G=https://raw.githubusercontent.com/Laurzya
+# installe <nom sur le site> <adresse> <empreinte> : l'ancien fichier reste en place si l'empreinte est fausse
+installe() {
+  if [ -f "$T/$1" ] && echo "$3  $T/$1" | sha256sum -c --status - ; then echo "DEJA    $1"; return; fi
+  if wget -q -O "$TMP/f" "$2" && echo "$3  $TMP/f" | sha256sum -c --status - ; then
+    install -m 644 "$TMP/f" "$T/.$1.nouveau" && mv -f "$T/.$1.nouveau" "$T/$1" && echo "OK      $1" || OK=0
+  else echo "PROBLEME : $1 (ancien fichier garde)"; OK=0; fi
+}
+M=https://github.com/Laurzya/Laurzya-mail-releases/releases/download/v$MAIL
+installe laurzya-mail_latest_amd64.deb "$M/Laurzya.Mail_${MAIL}_amd64.deb" "$MAIL_DEB"
+installe laurzya-mail-latest.x86_64.rpm "$G/Laurzya-mail-releases/main/laurzya-mail-latest.x86_64.rpm" "$MAIL_RPM"
+installe laurzya-mail-latest-freebsd-amd64.pkg "$M/laurzya-mail-$MAIL-freebsd-amd64.pkg" "$MAIL_PKG"
+lit() { python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))[sys.argv[2]][sys.argv[3]])' "$TMP/j.json" "$1" "$2"; }
+for r in Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive Laurzya-boot:boot Laurzya-rootcheck:rootcheck laurzya-drive:drive; do
+  B="$G/${r%%:*}-releases/main"; a=${r##*:}
+  if wget -q -O "$TMP/j.json" "$B/latest.json"; then
+    installe "laurzya-${a}_latest_amd64.deb" "$B/$(lit deb file)" "$(lit deb sha256)"
+    installe "laurzya-$a-latest.x86_64.rpm" "$B/$(lit rpm file)" "$(lit rpm sha256)"
+  else echo "PROBLEME : $a (liste illisible)"; OK=0; fi
+  case $a in archive|boot) continue ;; esac # pas de version FreeBSD
+  if wget -q -O "$TMP/j.json" "$B/latest-freebsd.json"; then
+    installe "laurzya-$a-latest-freebsd-amd64.pkg" "$B/$(lit pkg file)" "$(lit pkg sha256)"
+  else echo "PROBLEME : $a FreeBSD (liste illisible)"; OK=0; fi
+done
+[ -x /usr/local/bin/laurzya-versions ] && /usr/local/bin/laurzya-versions
+[ $OK = 1 ] && echo "TOUT EST BON" || echo "Il y a un PROBLEME ci-dessus : copie-colle ce resultat a Claude."
