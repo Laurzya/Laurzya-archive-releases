@@ -1,0 +1,14 @@
+{
+  "version": "4.2.0",
+  "notes": "### Nouveautés\n- Images disque ISO et DMG : ouvrez-les comme une archive pour parcourir leur contenu, tout extraire ou une sélection, ouvrir un fichier ou les convertir en ZIP / 7z / tar.gz (lecture seule).",
+  "notes_en": "### What’s new\n- ISO and DMG disk images: open them like an archive to browse their contents, extract everything or a selection, open a file or convert them to ZIP / 7z / tar.gz (read-only).",
+  "notes_es": "### Novedades\n- Imágenes de disco ISO y DMG: ábralas como un archivo comprimido para ver su contenido, extraer todo o una selección, abrir un archivo o convertirlas a ZIP / 7z / tar.gz (solo lectura).",
+  "deb": {
+    "file": "4.2.0/laurzya-archive_4.2.0_amd64.deb",
+    "sha256": "cd97683c02a31c7225cc4171a6e883b1eee54e34b02dcf8dd1aee38b1e85fe48"
+  },
+  "rpm": {
+    "file": "4.2.0/laurzya-archive-4.2.0-1.x86_64.rpm",
+    "sha256": "b981cce99c5261f2cda98fbb851f5386b704c8b442454df8ba4049e510bed541"
+  }
+}
