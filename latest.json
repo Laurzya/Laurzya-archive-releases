@@ -10,5 +10,9 @@
   "rpm": {
     "file": "4.2.0/laurzya-archive-4.2.0-1.x86_64.rpm",
     "sha256": "b981cce99c5261f2cda98fbb851f5386b704c8b442454df8ba4049e510bed541"
+  },
+  "dmg": {
+    "file": "4.2.0/laurzya-archive_4.2.0_universal.dmg",
+    "sha256": "48d3200389176a873de5d4f1cb884d9c7d5396636016ad283b60544b85d0a569"
   }
 }
