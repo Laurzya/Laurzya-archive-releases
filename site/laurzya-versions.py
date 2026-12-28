@@ -3,7 +3,7 @@
 import json, os, re, struct, subprocess
 WEB = "/var/www/laurzya"
 T = WEB + "/telechargements"
-APPS = ["mail", "remote", "capture", "archive", "boot", "rootcheck", "drive"]
+APPS = ["mail", "remote", "capture", "archive", "boot", "rootcheck", "drive", "studio", "mobile"]
 
 def deb(p):
     try:
@@ -57,6 +57,12 @@ for a in APPS:
         if os.path.isfile(p):
             r = fn(p)
             if r: v[key] = r
+    # Mac : version écrite par laurzya-fichiers-maj.sh à côté de l'image disque
+    try:
+        n = open(f"{T}/.laurzya-{a}.dmg.version").read().strip()
+        if re.fullmatch(r"\d+(\.\d+)+", n) and os.path.isfile(f"{T}/laurzya-{a}_latest_universal.dmg"): v["dmg"] = n
+    except OSError:
+        pass
     # OpenBSD : pkg_add exige le nom exact, la version est donc dans le nom (openbsd/laurzya-<appli>-X.Y.Z.tgz)
     try:
         t = [m.group(1) for m in (re.fullmatch(rf"laurzya-{a}-(\d+(?:\.\d+)+)\.tgz", n) for n in os.listdir(T + "/openbsd")) if m]
