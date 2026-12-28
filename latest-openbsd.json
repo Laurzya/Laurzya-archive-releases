@@ -1,0 +1,10 @@
+{
+  "version": "4.2.1",
+  "notes": "### Nouveautés\n- Laurzya Archive arrive sur FreeBSD et OpenBSD : ouvrir, extraire, créer, protéger et convertir, avec 7-Zip livré dans le paquet.",
+  "notes_en": "### What’s new\n- Laurzya Archive comes to FreeBSD and OpenBSD: open, extract, create, protect and convert, with 7-Zip included in the package.",
+  "notes_es": "### Novedades\n- Laurzya Archive llega a FreeBSD y OpenBSD: abrir, extraer, crear, proteger y convertir, con 7-Zip incluido en el paquete.",
+  "tgz": {
+    "file": "4.2.1/laurzya-archive-4.2.1.tgz",
+    "sha256": "c71d2e6f0d4d8711e1769b694d25668ee7e61a9ed37ceacbb5d52e13ceedbe9b"
+  }
+}

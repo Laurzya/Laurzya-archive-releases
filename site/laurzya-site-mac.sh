@@ -1,0 +1,56 @@
+#!/bin/bash
+# Sur le SERVEUR : dernière version du site laurzya.com et de tous les fichiers à télécharger, puis contrôle appli par appli.
+# Peut être relancé sans risque (par exemple quand une nouvelle version Mac est activée).
+# Lancer avec : sudo bash laurzya-site-mac.sh
+set -eu
+B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
+SITE=laurzya-site-20261228-security.tar.gz
+SHA=c01780d8c753750a0133fbde2b184356ffcd510a23e3ea54c53810cb15e51e0a
+WEB=/var/www/laurzya
+T="$WEB/telechargements"
+[ "$(id -u)" = 0 ] && [ -d "$T" ] || { echo "PROBLEME : à lancer sur le serveur, avec sudo"; exit 1; }
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+mkdir -p /var/backups/laurzya-site
+echo "== 1/4 Fichiers à télécharger (Mac : environ 1 minute de plus la première fois)"
+LIBRE=$(df --output=avail -m "$T" | tail -1)
+[ "$LIBRE" -gt 1500 ] || { echo "PROBLEME : il reste seulement $LIBRE Mo sur le serveur, rien n'a été changé"; exit 1; }
+wget -q -O "$TMP/v.py" "$B/laurzya-versions.py" && test -s "$TMP/v.py" && install -m 755 "$TMP/v.py" /usr/local/bin/laurzya-versions
+wget -q -O "$TMP/f.sh" "$B/laurzya-fichiers-maj.sh"
+bash "$TMP/f.sh"
+for a in studio mobile; do
+  [ -f "$T/laurzya-${a}_latest_amd64.deb" ] || { echo "PROBLEME : fichiers de $a absents, pages non changées"; exit 1; }
+done
+
+echo "== 2/4 Sauvegarde du site actuel"
+SAV=/var/backups/laurzya-site/site-avant-mac-$(date +%Y%m%d-%H%M).tar.gz
+tar czf "$SAV" -C /var/www --exclude=laurzya/telechargements --exclude=laurzya/windows laurzya
+echo "Sauvegarde : $SAV"
+
+echo "== 3/4 Nouvelle version du site"
+wget -q -O "$TMP/site.tar.gz" "$B/$SITE"
+echo "$SHA  $TMP/site.tar.gz" | sha256sum -c --quiet - || { echo "PROBLEME : fichier du site abîmé (empreinte fausse), pages non changées"; exit 1; }
+tar xzf "$TMP/site.tar.gz" -C "$WEB" --strip-components=1
+chown -R root:root "$WEB"
+chmod -R u=rwX,go=rX "$WEB"
+
+echo "== 4/4 Vérification"
+OK=1
+code() { curl -s -o /dev/null -w '%{http_code}' --resolve laurzya.com:443:127.0.0.1 "https://laurzya.com/$1" || true; }
+for p in index mail remote capture archive studio mobile boot scan drive pdf linux telechargements confidentialite; do
+  c=$(code "$p.html"); [ "$c" = "200" ] && echo "OK      page $p.html" || { echo "PROBLEME page $p.html (code $c)"; OK=0; }
+done
+for a in $(python3 -I -c 'import json;print(*[k for k,v in json.load(open("/var/www/laurzya/versions.json")).items() if v.get("dmg")])'); do
+  c=$(code "telechargements/laurzya-${a}_latest_universal.dmg")
+  grep -q "data-mac=\"$a\"" "$WEB/$a.html" && [ "$c" = "200" ] && echo "OK      bouton Mac de $a" || { echo "PROBLEME : bouton ou fichier Mac de $a (code $c)"; OK=0; }
+done
+grep -q 'id="mac"' "$WEB/telechargements.html" && echo "OK      aide à la première ouverture sur Mac" || { echo "PROBLEME : aide Mac absente"; OK=0; }
+grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
+if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
+echo
+echo "== Chaque appli comparée à la dernière version publiée"
+wget -q -O "$TMP/c.py" "$B/laurzya-controle.py" || { echo "PROBLEME : contrôle introuvable"; OK=0; }
+MAC=$(sed -n 's/^MAC="\(.*\)"$/\1/p' "$TMP/f.sh") OBSD=$(sed -n 's/^OBSD="\(.*\)"$/\1/p' "$TMP/f.sh") MAIL=$(sed -n 's/^MAIL=\([0-9.]*\)$/\1/p' "$TMP/f.sh") python3 -I "$TMP/c.py" || OK=0
+echo
+[ $OK = 1 ] && echo "VERIFICATION OK" || echo "Il y a au moins un PROBLEME ci-dessus : copie-colle ce résultat à Claude."
+echo "Pour revenir en arrière (site) : sudo tar xzf $SAV -C /var/www"
