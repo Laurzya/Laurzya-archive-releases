@@ -4,10 +4,10 @@
 set -u
 T=${T:-/var/www/laurzya/telechargements}
 # Mail est sur les versions GitHub, sans latest.json : version et empreintes a changer ici a chaque sortie.
-MAIL=0.19.0
-MAIL_DEB=02843f8da4fe2f257fe0dcb2650a66b57d3a182f385f6272740fe16bd3b37bc1
-MAIL_RPM=e61904c4c909407893de96eb496b9748ba93138031ec1cc2bff4c64b98e5bf17
-MAIL_PKG=b4a2c928bd7aa4a58a6af0cc1c81d393077d7c8d9078a33259aa0c85192e207f
+MAIL=0.19.1
+MAIL_DEB=02a9ab9b45c91bbe60974195bc8e9e05669220277845282205cf5687daf152bf
+MAIL_RPM=537b20102603554a8821b1012c1801644c7d53ade211be1e5774847a8a9d38ae
+MAIL_PKG=c20f66ad2f77d89bb7b4d36ff9eaba06cc06b453f5ae413bef0682597d12235f
 [ -d "$T" ] || { echo "PROBLEME : dossier $T absent (es-tu sur le serveur ?)"; exit 1; }
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 OK=1
@@ -30,14 +30,14 @@ for r in Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive L
     installe "laurzya-${a}_latest_amd64.deb" "$B/$(lit deb file)" "$(lit deb sha256)"
     installe "laurzya-$a-latest.x86_64.rpm" "$B/$(lit rpm file)" "$(lit rpm sha256)"
   else echo "PROBLEME : $a (liste illisible)"; OK=0; fi
-  case $a in archive|boot) continue ;; esac # pas de version FreeBSD
+  [ $a = archive ] && continue # pas de version FreeBSD
   if wget -q -O "$TMP/j.json" "$B/latest-freebsd.json"; then
     installe "laurzya-$a-latest-freebsd-amd64.pkg" "$B/$(lit pkg file)" "$(lit pkg sha256)"
   else echo "PROBLEME : $a FreeBSD (liste illisible)"; OK=0; fi
 done
 # OpenBSD : le nom du fichier doit garder la version (pkg_add refuse un fichier renomme)
 install -d -m 755 "$T/openbsd"
-for r in Laurzya-mail:mail Laurzya-remote:remote Laurzya-capture:capture; do
+for r in Laurzya-mail:mail Laurzya-remote:remote Laurzya-capture:capture Laurzya-boot:boot; do
   B="$G/${r%%:*}-releases/main"; a=${r##*:}
   if wget -q -O "$TMP/j.json" "$B/latest-openbsd.json"; then
     n=$(basename "$(lit tgz file)")
