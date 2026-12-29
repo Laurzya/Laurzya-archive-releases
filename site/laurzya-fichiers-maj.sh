@@ -41,7 +41,6 @@ for r in Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive L
     installe "laurzya-$a-latest.x86_64.rpm" "$B/$(lit rpm file)" "$(lit rpm sha256)"
     if grep -q '"dmg"' "$TMP/j.json"; then mac $a "$B/$(lit dmg file)" "$(lit dmg sha256)" "$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$TMP/j.json")"; fi
   else echo "PROBLEME : $a (liste illisible)"; OK=0; fi
-  case $a in studio|mobile) continue ;; esac # pas de version FreeBSD
   if wget -q -O "$TMP/j.json" "$B/latest-freebsd.json"; then
     installe "laurzya-$a-latest-freebsd-amd64.pkg" "$B/$(lit pkg file)" "$(lit pkg sha256)"
   else echo "PROBLEME : $a FreeBSD (liste illisible)"; OK=0; fi
@@ -49,8 +48,8 @@ done
 # OpenBSD : le nom du fichier doit garder la version (pkg_add refuse un fichier renomme)
 install -d -m 755 "$T/openbsd"
 # Applis OpenBSD à mettre sur le site : leur bouton et leurs textes apparaissent tout seuls.
-OBSD="mail remote capture archive boot rootcheck drive"
-for r in Laurzya-mail:mail Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive Laurzya-boot:boot Laurzya-rootcheck:rootcheck laurzya-drive:drive; do
+OBSD="mail remote capture archive studio mobile boot rootcheck drive"
+for r in Laurzya-mail:mail Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive Laurzya-boot:boot Laurzya-rootcheck:rootcheck laurzya-drive:drive laurzya-studio:studio laurzya-iphone:mobile; do
   B="$G/${r%%:*}-releases/main"; a=${r##*:}
   case " $OBSD " in *" $a "*) ;; *) continue ;; esac
   if wget -q -O "$TMP/j.json" "$B/latest-openbsd.json"; then
