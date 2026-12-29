@@ -1,7 +1,7 @@
 # Laurzya Archive
 
 Gestionnaire d'archives (RAR, ZIP, 7z, tar.gz) de la gamme [Laurzya](https://laurzya.com) : extraction, création,
-mot de passe AES-256, conversion, test d'intégrité. Debian, Fedora, Mac, FreeBSD et OpenBSD.
+mot de passe AES-256, conversion, test d'intégrité. Debian, Fedora, Windows, Mac, FreeBSD et OpenBSD.
 
 Dernière version : **4.2.1** (français, English, español). L'application se met ensuite à jour toute seule.
 
@@ -29,6 +29,10 @@ pkg add -f /tmp/laurzya-archive.pkg
 ftp -o /tmp/laurzya-archive-4.2.2.tgz https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/4.2.2/laurzya-archive-4.2.2.tgz
 pkg_add -r -D unsigned /tmp/laurzya-archive-4.2.2.tgz
 ```
+
+**Windows 10 et 11**
+[Télécharger l'installateur](https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/laurzya-archive_latest_x64-setup.exe) et l'ouvrir. Il n'est pas signé :
+si Windows affiche « Windows a protégé votre ordinateur », cliquer sur « Informations complémentaires », puis « Exécuter quand même ».
 
 **Mac (macOS 12 et plus, Intel et Apple Silicon)**
 [Télécharger l'image disque](https://raw.githubusercontent.com/Laurzya/laurzya-archive-releases/main/laurzya-archive_latest_universal.dmg), l'ouvrir et glisser Laurzya Archive dans Applications.

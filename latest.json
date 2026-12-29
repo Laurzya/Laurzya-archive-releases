@@ -14,5 +14,9 @@
   "dmg": {
     "file": "4.2.1/laurzya-archive_4.2.1_universal.dmg",
     "sha256": "2ed29f5ce36a5d998cc4ecb6e633a938b3a468ce0e6c3fb8a7c14d85445e84a5"
+  },
+  "exe": {
+    "file": "4.2.2/laurzya-archive_4.2.2_x64-setup.exe",
+    "sha256": "ddddf83e2bcbaaf5e362f63ec8dd94a30d81df947578ecbba8bac9bf95fab6ee"
   }
 }
