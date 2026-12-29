@@ -50,7 +50,7 @@ if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trou
 echo
 echo "== Chaque appli comparée à la dernière version publiée"
 wget -q -O "$TMP/c.py" "$B/laurzya-controle.py" || { echo "PROBLEME : contrôle introuvable"; OK=0; }
-MAC=$(sed -n 's/^MAC="\(.*\)"$/\1/p' "$TMP/f.sh") OBSD=$(sed -n 's/^OBSD="\(.*\)"$/\1/p' "$TMP/f.sh") MAIL=$(sed -n 's/^MAIL=\([0-9.]*\)$/\1/p' "$TMP/f.sh") python3 -I "$TMP/c.py" || OK=0
+MAC=$(sed -n 's/^MAC="\(.*\)"$/\1/p' "$TMP/f.sh") OBSD=$(sed -n 's/^OBSD="\(.*\)"$/\1/p' "$TMP/f.sh") MAIL=$(sed -n 's/^MAIL=\([0-9.]*\)$/\1/p' "$TMP/f.sh") MAIL_WIN=$(sed -n 's/^MAIL_WIN=\([0-9.]*\)$/\1/p' "$TMP/f.sh") python3 -I "$TMP/c.py" || OK=0
 echo
 [ $OK = 1 ] && echo "VERIFICATION OK" || echo "Il y a au moins un PROBLEME ci-dessus : copie-colle ce résultat à Claude."
 echo "Pour revenir en arrière (site) : sudo tar xzf $SAV -C /var/www"

@@ -23,9 +23,10 @@ num = lambda v: [int(x) for x in v.split(".")]
 for a, d in DEPOTS.items():
     b, pub = f"{G}{d}-releases/main/", {}
     if a == "mail":
-        v = os.environ["MAIL"]; pub = {"deb": v, "rpm": v, "pkg": v, "dmg": v}
+        v = os.environ["MAIL"]; pub = {"deb": v, "rpm": v, "pkg": v, "dmg": v, "exe": os.environ["MAIL_WIN"]}
     else:
-        m = lit(b + "latest.json"); pub = {k: m["version"] for k in ("deb", "rpm", "dmg", "exe") if k in m}
+        m = lit(b + "latest.json"); pub = {k: m["version"] for k in ("deb", "rpm", "dmg") if k in m}
+        if "exe" in m: pub["exe"] = m["exe"]["file"].split("/")[0]  # Windows : son propre numéro
     for k, f in (("pkg", "latest-freebsd.json"), ("tgz", "latest-openbsd.json")):
         if a == "mail" and k == "pkg": continue
         m = lit(b + f)

@@ -1,6 +1,6 @@
 #!/bin/bash
-# Met a jour les fichiers a telecharger du site : Debian (.deb), Fedora (.rpm), Mac (.dmg), FreeBSD (.pkg), OpenBSD (.tgz).
-# Ne touche ni aux pages ni aux .exe Windows. A lancer sur le serveur : sudo bash laurzya-fichiers-maj.sh
+# Met a jour les fichiers a telecharger du site : Debian (.deb), Fedora (.rpm), Mac (.dmg), Windows (.exe), FreeBSD (.pkg), OpenBSD (.tgz).
+# Ne touche pas aux pages. A lancer sur le serveur : sudo bash laurzya-fichiers-maj.sh
 set -u
 T=${T:-/var/www/laurzya/telechargements}
 # Mail est sur les versions GitHub, sans latest.json : version et empreintes a changer ici a chaque sortie.
@@ -9,6 +9,9 @@ MAIL_DEB=7e20b88852f57e623a874830f70c34e0b43e5e9a59c213b784603171987f3355
 MAIL_RPM=b0a3b8e8cec1aece85deea56cf6c21e3a1cd40958026413c785d60fca87d7873
 MAIL_PKG=bb5afe4f2f1e74f772ea2cce54f4103433e827051204321b72a8d203b9ff20ae
 MAIL_DMG=d88dd9bb54f0f2afd757838100f8544bc11c7566e592f705c6d93aac886c7df9
+# Windows : son numéro peut dépasser celui des autres systèmes.
+MAIL_WIN=0.19.3
+MAIL_EXE=cdbade0ece0905ed4e3da0ae20fc85326c84d5a8a533d95c3fdf377487b5640a
 # Applis dont la version Mac est confirmée par un essai réel : leur bouton Mac apparaît sur le site.
 MAC="mail studio mobile archive capture remote boot drive"
 [ -d "$T" ] || { echo "PROBLEME : dossier $T absent (es-tu sur le serveur ?)"; exit 1; }
@@ -26,6 +29,7 @@ M=https://github.com/Laurzya/Laurzya-mail-releases/releases/download/v$MAIL
 installe laurzya-mail_latest_amd64.deb "$M/Laurzya.Mail_${MAIL}_amd64.deb" "$MAIL_DEB"
 installe laurzya-mail-latest.x86_64.rpm "$G/Laurzya-mail-releases/main/laurzya-mail-latest.x86_64.rpm" "$MAIL_RPM"
 installe laurzya-mail-latest-freebsd-amd64.pkg "$M/laurzya-mail-$MAIL-freebsd-amd64.pkg" "$MAIL_PKG"
+installe laurzya-mail_latest_x64-setup.exe "$M/Laurzya.Mail_${MAIL_WIN}_x64-setup.exe" "$MAIL_EXE"
 # mac <appli> <adresse> <empreinte> <version> : la version est écrite à côté, car elle ne se lit pas dans un .dmg sous Linux
 mac() {
   case " $MAC " in *" $1 "*) ;; *) return ;; esac
@@ -39,6 +43,7 @@ for r in Laurzya-remote:remote Laurzya-capture:capture Laurzya-archive:archive L
   if wget -q -O "$TMP/j.json" "$B/latest.json"; then
     installe "laurzya-${a}_latest_amd64.deb" "$B/$(lit deb file)" "$(lit deb sha256)"
     installe "laurzya-$a-latest.x86_64.rpm" "$B/$(lit rpm file)" "$(lit rpm sha256)"
+    if grep -q '"exe"' "$TMP/j.json"; then installe "laurzya-${a}_latest_x64-setup.exe" "$B/$(lit exe file)" "$(lit exe sha256)"; fi
     if grep -q '"dmg"' "$TMP/j.json"; then mac $a "$B/$(lit dmg file)" "$(lit dmg sha256)" "$(python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$TMP/j.json")"; fi
   else echo "PROBLEME : $a (liste illisible)"; OK=0; fi
   if wget -q -O "$TMP/j.json" "$B/latest-freebsd.json"; then
