@@ -8,6 +8,7 @@ DEPOTS = {"mail": "Laurzya-mail", "remote": "Laurzya-remote", "capture": "Laurzy
           "mobile": "laurzya-iphone", "boot": "Laurzya-boot", "rootcheck": "Laurzya-rootcheck", "drive": "laurzya-drive"}
 NOMS = {"rootcheck": "Security"}
 PAGES = {"rootcheck": "scan"}
+SUR_DEMANDE = ("mail",)  # pas de bouton de téléchargement, seulement « Demander l'accès »
 SYSTEMES = [("deb", "Debian"), ("rpm", "Fedora"), ("dmg", "Mac"), ("exe", "Windows"), ("pkg", "FreeBSD"), ("tgz", "OpenBSD")]
 def lit(u):
     for i in range(3):
@@ -42,10 +43,10 @@ for a, d in DEPOTS.items():
         if not ici: continue
         marque = {"dmg": f'data-mac="{a}"', "tgz": f'data-obsd="{a}"', "deb": f"laurzya-{a}_latest_amd64.deb", "rpm": f"laurzya-{a}-latest.x86_64.rpm",
                   "exe": f"laurzya-{a}_latest_x64-setup.exe", "pkg": f"laurzya-{a}-latest-freebsd-amd64.pkg"}[k]
-        if marque not in page or marque not in dl: ligne.append(f"{s} PROBLEME (bouton absent)"); mauvais += 1; continue
+        if a not in SUR_DEMANDE and (marque not in page or marque not in dl): ligne.append(f"{s} PROBLEME (bouton absent)"); mauvais += 1; continue
         ligne.append(f"{s} {ici}")
         if num(ici) < num(neuf): attente.append(f"{nom} pour {s} : {ici}, plus ancien que la {neuf}")
-    print(f"  {nom:9s}", " | ".join(ligne))
+    print(f"  {nom:9s}", " | ".join(ligne) + (" | sur demande" if a in SUR_DEMANDE else ""))
 print("  PDF       « En construction » sur le site (ton choix)")
 if attente: print("En retard ou en attente, rien à faire pour toi :"); [print("  -", x) for x in attente]
 print("COMPARAISON OK : tout ce qui est publié est sur le site" if not mauvais else f"COMPARAISON : {mauvais} PROBLEME(S) ci-dessus")

@@ -4,9 +4,11 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261229-c.tar.gz
-SHA=31fccecc8da48c2b05cb401a14b0265637a0adee8a54b1a53250088f0899e2a5
+SITE=laurzya-site-20261229-d.tar.gz
+SHA=0b343c827e8675f897f25fc08c5bd76d55064d008ffb96175fc9a12718107fed
 WEB=/var/www/laurzya
+# Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
+SUR_DEMANDE="mail"
 T="$WEB/telechargements"
 [ "$(id -u)" = 0 ] && [ -d "$T" ] || { echo "PROBLEME : à lancer sur le serveur, avec sudo"; exit 1; }
 TMP=$(mktemp -d)
@@ -41,8 +43,16 @@ for p in index mail remote capture archive studio mobile boot scan drive pdf lin
   c=$(code "$p.html"); [ "$c" = "200" ] && echo "OK      page $p.html" || { echo "PROBLEME page $p.html (code $c)"; OK=0; }
 done
 for a in $(python3 -I -c 'import json;print(*[k for k,v in json.load(open("/var/www/laurzya/versions.json")).items() if v.get("dmg")])'); do
+  case " $SUR_DEMANDE " in *" $a "*) continue ;; esac
   c=$(code "telechargements/laurzya-${a}_latest_universal.dmg")
   grep -q "data-mac=\"$a\"" "$WEB/$a.html" && [ "$c" = "200" ] && echo "OK      bouton Mac de $a" || { echo "PROBLEME : bouton ou fichier Mac de $a (code $c)"; OK=0; }
+done
+for a in $SUR_DEMANDE; do
+  BON=1
+  for p in index "$a" telechargements; do
+    grep -q "data-demande=\"$a\"" "$WEB/$p.html" && ! grep -q "telechargements/laurzya-$a[_-]latest" "$WEB/$p.html" || BON=0
+  done
+  [ $BON = 1 ] && echo "OK      $a : sur demande, sans bouton de téléchargement" || { echo "PROBLEME : bouton de demande de $a"; OK=0; }
 done
 grep -q 'id="mac"' "$WEB/telechargements.html" && echo "OK      aide à la première ouverture sur Mac" || { echo "PROBLEME : aide Mac absente"; OK=0; }
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
