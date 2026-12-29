@@ -26,8 +26,8 @@ pkg add -f /tmp/laurzya-archive.pkg
 
 **OpenBSD 8.0** (en root ; le nom du fichier doit rester le même)
 ```
-ftp -o /tmp/laurzya-archive-4.2.1.tgz https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/4.2.1/laurzya-archive-4.2.1.tgz
-pkg_add -r -D unsigned /tmp/laurzya-archive-4.2.1.tgz
+ftp -o /tmp/laurzya-archive-4.2.2.tgz https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/4.2.2/laurzya-archive-4.2.2.tgz
+pkg_add -r -D unsigned /tmp/laurzya-archive-4.2.2.tgz
 ```
 
 **Mac (macOS 12 et plus, Intel et Apple Silicon)**

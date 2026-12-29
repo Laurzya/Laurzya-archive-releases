@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261229-studio-mobile.tar.gz
-SHA=58f2e03fd0fc5034341cf3a2b65354227bbe1b0fb1a2b0ef51f233ed6fb710e5
+SITE=laurzya-site-20261229-b.tar.gz
+SHA=5bbd79e508ab9a69874ec842f794eab2f402ad441abc86d7646ba753e46fd2e6
 WEB=/var/www/laurzya
 T="$WEB/telechargements"
 [ "$(id -u)" = 0 ] && [ -d "$T" ] || { echo "PROBLEME : à lancer sur le serveur, avec sudo"; exit 1; }
