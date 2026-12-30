@@ -21,6 +21,16 @@ for cle, v in T.items():
     h, k = re.subn(r'(?<=data-i18n="%s">)[^<]*' % re.escape(cle), lambda m: v[0], h)
     if (n, k) != (3, 1): sys.exit(f"{cle} : {n} et {k} fois")
 ecrire(f"{W}/js/site.js", js); ecrire(f"{W}/linux.html", h)
+# Origine des icônes (Gartoon Redux, GPL)
+C = ("Icônes basées sur Gartoon Redux, de Krzysztof Kosiński et ses contributeurs (licence GPL).",
+     "Icons based on Gartoon Redux, by Krzysztof Kosiński and contributors (GPL license).",
+     "Iconos basados en Gartoon Redux, de Krzysztof Kosiński y colaboradores (licencia GPL).")
+js = lire(f"{W}/js/site.js"); i = iter(C)
+js, n = re.subn(r'"linux.f6":"[^"]*"', lambda m: m.group(0) + ',"linux.credit":"%s"' % next(i), js)
+h = lire(f"{W}/linux.html"); f = '<h2 data-i18n="mail.hc">Contact</h2>'
+if (n, h.count(f)) != (3, 1): sys.exit("crédit des icônes")
+h = h.replace(f, '<p class="credit"><small><span data-i18n="linux.credit">%s</span> <a href="https://launchpad.net/gartoon-redux" rel="noopener">launchpad.net/gartoon-redux</a></small></p>' % C[0] + f)
+ecrire(f"{W}/js/site.js", js); ecrire(f"{W}/linux.html", h)
 # Page Téléchargements : même correction
 for f in (f"{W}/js/site.js", f"{W}/telechargements.html"):
     t = lire(f); n = 0
