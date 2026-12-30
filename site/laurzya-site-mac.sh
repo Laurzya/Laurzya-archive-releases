@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261229-d.tar.gz
-SHA=0b343c827e8675f897f25fc08c5bd76d55064d008ffb96175fc9a12718107fed
+SITE=laurzya-site-20261230.tar.gz
+SHA=c3816b4a83756ccea857476eba481481a3fffa31affef901fadec4a5b137a427
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
