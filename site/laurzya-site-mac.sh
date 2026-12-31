@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261231-a.tar.gz
-SHA=19022d1c2164beaed75f2a352b0cf91df43872e4e14b24bedb6977971322bb24
+SITE=laurzya-site-20261231-b.tar.gz
+SHA=51a45723c1ced0e0b7e3620b242945489e02fdd5a3b11fcb5f784208e29d6428
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -57,6 +57,7 @@ done
 grep -q 'id="mac"' "$WEB/telechargements.html" && echo "OK      aide à la première ouverture sur Mac" || { echo "PROBLEME : aide Mac absente"; OK=0; }
 grep -q "Ananas" "$WEB/linux.html" && [ "$(code img/ananas.svg)" = "200" ] && echo "OK      Laurzya Linux 1.0 Ananas" || { echo "PROBLEME : nom de Laurzya Linux"; OK=0; }
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
+if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
 echo
 echo "== Chaque appli comparée à la dernière version publiée"
