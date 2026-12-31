@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261231-i.tar.gz
-SHA=e35724035488ea22a922c71d46c0a692e345bf6ad2f3fdfc2488ae7ea36ee4da
+SITE=laurzya-site-20261231-j.tar.gz
+SHA=41c6a7a977aea0c32eba153e51c543f6310a6b99df480ecd2f85915c3942ece8
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -71,6 +71,11 @@ grep -q "Debian 13 Stable" "$WEB/linux.html" && grep -q "isobox" "$WEB/linux.htm
 if grep -q "existe pas encore pour OpenBSD" "$WEB/telechargements.html" "$WEB/js/site.js" || grep -q "Windows 10 LTS" "$WEB"/*.html || ! grep -q 'id="signature"' "$WEB/telechargements.html"; then echo "PROBLEME : textes OpenBSD, Windows ou fichiers non signés"; OK=0; else echo "OK      textes OpenBSD, Windows et fichiers non signés"; fi
 D=$(cat "$WEB"/*.html | grep -o '<meta name="description" content="[^"]*"' | sort | uniq -d | wc -l)
 if [ "$D" = 0 ] && ! grep -q "simples et gratuites" "$WEB"/*.html "$WEB/js/site.js"; then echo "OK      une description par page pour les moteurs de recherche"; else echo "PROBLEME : descriptions des pages"; OK=0; fi
+# Durées annoncées dans confidentialite.html : journal du serveur un mois, copies de la base du forum hors sauvegarde de nuit 60 jours
+J=/etc/systemd/journald.conf.d/laurzya.conf
+if ! grep -qs '^MaxRetentionSec=1month$' "$J"; then install -d -m 755 "$(dirname "$J")" && printf '[Journal]\nMaxRetentionSec=1month\nMaxFileSec=1week\n' > "$J" && systemctl restart systemd-journald || true; fi
+echo '40 3 * * * root find /var/backups/laurzya-site -type f -name "*.sql*" -mtime +60 -delete' > /etc/cron.d/laurzya-menage && chmod 644 /etc/cron.d/laurzya-menage
+if grep -q 'data-i18n="priv.ps3"' "$WEB/confidentialite.html" && grep -qs '^MaxRetentionSec=1month$' "$J" && systemctl is-active -q systemd-journald && [ -s /etc/cron.d/laurzya-menage ]; then echo "OK      confidentialité : texte et durées"; else echo "PROBLEME : confidentialité, texte ou durées"; OK=0; fi
 N=$(wc -l < "$WEB/SHA256SUMS.txt" 2>/dev/null || echo 0)
 if [ "$N" -ge 40 ] && [ "$(code SHA256SUMS.txt)" = 200 ] && (cd "$T" && sha256sum -c --status --ignore-missing "$WEB/SHA256SUMS.txt") && (cd "$T/openbsd" && sha256sum -c --status --ignore-missing "$WEB/SHA256SUMS.txt") && [ "$(code debian/laurzya.sources)" = 200 ]; then echo "OK      $N empreintes SHA-256 et dépôt Debian signé"; else echo "PROBLEME : empreintes SHA-256 ($N) ou dépôt Debian"; OK=0; fi
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
