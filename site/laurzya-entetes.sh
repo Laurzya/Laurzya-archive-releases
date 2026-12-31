@@ -51,11 +51,11 @@ header {
 	Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
 X
+# Le forum (Flarum 2.1) envoie deja lui-meme les trois autres consignes
 cat > "$F" <<'X'
 header {
 	Strict-Transport-Security "max-age=2592000"
 	X-Frame-Options SAMEORIGIN
-	Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
 }
 X
 chmod 644 "$S" "$F"
