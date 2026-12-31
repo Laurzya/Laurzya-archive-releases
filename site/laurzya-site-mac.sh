@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261231-d.tar.gz
-SHA=ab7b23270971c79a06c40c2e258ece3e9214628bab3c5c36320ac8c722115ea7
+SITE=laurzya-site-20261231-e.tar.gz
+SHA=e0271bc31b0f70baf10cea41fdc913d06e1c5526625b09363b9990910cc5497d
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -57,6 +57,7 @@ done
 grep -q 'id="mac"' "$WEB/telechargements.html" && echo "OK      aide à la première ouverture sur Mac" || { echo "PROBLEME : aide Mac absente"; OK=0; }
 grep -q "Ananas" "$WEB/linux.html" && [ "$(code img/ananas.svg)" = "200" ] && echo "OK      Laurzya Linux 1.0 Ananas" || { echo "PROBLEME : nom de Laurzya Linux"; OK=0; }
 grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/linux.html" && grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/telechargements.html" && echo "OK      bouton Télécharger de Laurzya Linux" || { echo "PROBLEME : bouton de Laurzya Linux"; OK=0; }
+grep -q "Debian 13 Stable" "$WEB/linux.html" && grep -q "isobox" "$WEB/linux.html" && echo "OK      ananas et Debian 13 Stable" || { echo "PROBLEME : ananas de Laurzya Linux"; OK=0; }
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
 if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
