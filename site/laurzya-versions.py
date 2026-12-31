@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 # Lit la version de chaque fichier a telecharger et ecrit /var/www/laurzya/versions.json
-import json, os, re, struct, subprocess
-WEB = "/var/www/laurzya"
+import hashlib, json, os, re, struct, subprocess
+WEB = os.environ.get("WEB", "/var/www/laurzya")
 T = WEB + "/telechargements"
 APPS = ["mail", "remote", "capture", "archive", "boot", "rootcheck", "drive", "studio", "mobile"]
 
@@ -75,5 +75,20 @@ with open(tmp, "w") as f:
     json.dump(out, f, indent=1)
 os.chmod(tmp, 0o644)
 os.replace(tmp, WEB + "/versions.json")
+# Empreintes SHA-256 des fichiers proposés, dans SHA256SUMS.txt (Mail est sur demande : pas dans la liste). Un fichier inchangé n'est pas recalculé.
+CACHE = os.environ.get("CACHE", "/var/cache/laurzya-sha256.json")
+try: vus = json.load(open(CACHE))
+except (OSError, ValueError): vus = {}
+neuf, lignes = {}, []
+for d in (T, T + "/openbsd"):
+    for n in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        p = f"{d}/{n}"
+        if not re.fullmatch(r"laurzya-[\w.-]+\.(deb|rpm|exe|dmg|pkg|tgz)", n) or re.match(r"laurzya-mail[_-]", n) or not os.path.isfile(p): continue
+        s = os.stat(p); cle = f"{s.st_size}-{s.st_mtime_ns}-{s.st_ino}"
+        h = vus[p][1] if vus.get(p, [""])[0] == cle else hashlib.file_digest(open(p, "rb"), "sha256").hexdigest()
+        neuf[p] = [cle, h]; lignes.append(f"{h}  {n}\n")
+for p, t in ((WEB + "/SHA256SUMS.txt", "".join(lignes)), (CACHE, json.dumps(neuf))):
+    with open(p + ".tmp", "w") as f: f.write(t)
+    os.chmod(p + ".tmp", 0o644); os.replace(p + ".tmp", p)
 for a in APPS:
     print(f"  {a:10s}", "  ".join(f"{k}={v}" for k, v in out[a].items()) or "(aucun fichier)")
