@@ -48,7 +48,7 @@ header {
 	X-Content-Type-Options nosniff
 	X-Frame-Options DENY
 	Referrer-Policy strict-origin-when-cross-origin
-	Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://cloudflareinsights.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 }
 X
 # Le forum (Flarum 2.1) envoie deja lui-meme les trois autres consignes

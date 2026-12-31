@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20261231-f.tar.gz
-SHA=651419a8637374d2904d8e9e1eb6659b31f5baad07f55030d3f57ade9fe2f30b
+SITE=laurzya-site-20261231-g.tar.gz
+SHA=deb91a7bbb53dc00ddd8bf33831c3151240f3344829dc0a4fe5b60ec3559ba90
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -38,6 +38,16 @@ chmod -R u=rwX,go=rX "$WEB"
 
 echo "== 4/4 Vérification"
 OK=1
+# Aucun outil de statistiques : la consigne aux navigateurs n'autorise plus celui de Cloudflare (l'ancienne est remise si Caddy la refuse)
+CSP=${CSP:-/etc/caddy/laurzya-entetes-site.caddy} CADDYFILE=${CADDYFILE:-/etc/caddy/Caddyfile}
+if [ -f "$CSP" ] && grep -q cloudflareinsights "$CSP"; then
+  cp -p "$CSP" "$TMP/csp"
+  sed -i 's# https://[a-z.]*cloudflareinsights\.com##g' "$CSP"
+  if caddy validate --adapter caddyfile --config "$CADDYFILE" >/dev/null 2>&1 && systemctl reload caddy; then sleep 2
+  else cat "$TMP/csp" > "$CSP"; systemctl reload caddy || true; echo "PROBLEME : consigne contre les statistiques refusée, ancienne remise"; OK=0; fi
+fi
+CONSIGNE=$(curl -s -o /dev/null -D - --resolve laurzya.com:443:127.0.0.1 https://laurzya.com/index.html | grep -i '^content-security-policy:' || true)
+case "$CONSIGNE" in *cloudflareinsights*|"") echo "PROBLEME : consigne contre les statistiques"; OK=0 ;; *) echo "OK      statistiques de Cloudflare bloquées sur le site" ;; esac
 code() { curl -s -o /dev/null -w '%{http_code}' --resolve laurzya.com:443:127.0.0.1 "https://laurzya.com/$1" || true; }
 for p in index mail remote capture archive studio mobile boot scan drive pdf linux telechargements confidentialite; do
   c=$(code "$p.html"); [ "$c" = "200" ] && echo "OK      page $p.html" || { echo "PROBLEME page $p.html (code $c)"; OK=0; }
@@ -58,6 +68,7 @@ grep -q 'id="mac"' "$WEB/telechargements.html" && echo "OK      aide à la premi
 grep -q "Ananas" "$WEB/linux.html" && [ "$(code img/ananas.svg)" = "200" ] && echo "OK      Laurzya Linux 1.0 Ananas" || { echo "PROBLEME : nom de Laurzya Linux"; OK=0; }
 grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/linux.html" && grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/telechargements.html" && echo "OK      bouton Télécharger de Laurzya Linux" || { echo "PROBLEME : bouton de Laurzya Linux"; OK=0; }
 grep -q "Debian 13 Stable" "$WEB/linux.html" && grep -q "isobox" "$WEB/linux.html" && echo "OK      ananas et Debian 13 Stable" || { echo "PROBLEME : ananas de Laurzya Linux"; OK=0; }
+if grep -q "existe pas encore pour OpenBSD" "$WEB/telechargements.html" "$WEB/js/site.js" || grep -q "Windows 10 LTS" "$WEB"/*.html || ! grep -q 'id="signature"' "$WEB/telechargements.html"; then echo "PROBLEME : textes OpenBSD, Windows ou fichiers non signés"; OK=0; else echo "OK      textes OpenBSD, Windows et fichiers non signés"; fi
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
 if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
