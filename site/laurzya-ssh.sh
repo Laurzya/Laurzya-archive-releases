@@ -9,6 +9,7 @@
 #   bash laurzya-ssh.sh retour     rouvre SSH a l'internet
 set -u
 export LC_ALL=C.UTF-8
+export PATH="$PATH:/usr/sbin:/sbin"  # sans sudo, le PATH n'a pas /usr/sbin (ou vit ufw)
 NOTE='SSH Tailscale'; TS=${TS:-100.64.0.0/10}; TS6=${TS6:-fd7a:115c:a1e0::/48}; MARQUE=/run/laurzya-ssh-arme
 
 # Doit tourner SANS sudo, sinon SSH_CONNECTION (d'ou vient ta connexion) est efface et je ne peux plus verifier
