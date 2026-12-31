@@ -11,8 +11,9 @@ URL=${URL:-https://laurzya.com/debian/laurzya.sources}; NOTE="Cloudflare web"
 [ "$(id -u)" = 0 ] && command -v ufw >/dev/null && systemctl is-active -q caddy || { echo "PROBLEME : a lancer sur le serveur, avec sudo"; exit 1; }
 ufw status | grep -q '^Status: active' || { echo "PROBLEME : pare-feu arrete, rien n'a ete change"; exit 1; }
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-# Une page publique, demandee par internet, sans copie gardee par Cloudflare
-site() { [ "$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL?controle=$RANDOM$RANDOM")" = 200 ]; }
+# Une page publique du depot Debian, demandee par internet avec apt lui-meme : Cloudflare peut demander a curl
+# de prouver qu'il n'est pas un robot, alors qu'il laisse passer apt, pour qui ce depot est fait
+site() { rm -f "$T/p"; /usr/lib/apt/apt-helper -o Acquire::Retries=0 -o Acquire::http::Timeout=15 -o Acquire::https::Timeout=15 download-file "$URL?controle=$RANDOM$RANDOM" "$T/p" > "$T/apt" 2>&1 && [ -s "$T/p" ]; }
 regles() { ufw show added | grep '^ufw ' ; }
 ouvertes() { ufw status | grep -E '^(80|443|80,443|WWW|Nginx|Apache)[^ ]*( Full| \(v6\))* +(ALLOW|LIMIT) +Anywhere'; }
 ouvrir() { ufw allow 80/tcp >/dev/null && ufw allow 443/tcp >/dev/null; }
@@ -31,7 +32,7 @@ for f, v, court, mini in ((sys.argv[1], 4, 8, 8), (sys.argv[2], 6, 24, 4)):
 P
 # Serveur sans IPv6 dans le pare-feu : seules les adresses IPv4 comptent
 ufw --dry-run allow proto tcp from 2400:cb00::/32 to any port 80,443 >/dev/null 2>&1 || { grep -v : "$T/l" > "$T/l4"; mv "$T/l4" "$T/l"; echo "INFO    pare-feu sans IPv6"; }
-site || { echo "PROBLEME : le site ne repond deja pas par Cloudflare, rien n'a ete change"; exit 1; }
+site || { grep -m1 -E '^E:|Err' "$T/apt" | sed -E 's/\[?IP: [^]]*\]?//' | cut -c1-160; echo "PROBLEME : le site ne repond deja pas par Cloudflare, rien n'a ete change"; exit 1; }
 echo "OK      $(wc -l < "$T/l") groupes d'adresses"
 
 echo "== 2/3 Pare-feu"
