@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 # Laurzya Linux devient téléchargeable (page Laurzya Linux, accueil, Téléchargements), FR / EN / ES, vouvoiement.
 # Usage : gen-telechargement-iso.py <dossier du dernier site> <nouvelle étiquette, par ex. 20270105>
-# Le téléchargement devient public quand Laurent retire la règle de blocage du site.
+# Le téléchargement devient public quand la règle de blocage du site est retirée.
 # Nouvelle ISO plus tard : changer NOM, OCTETS et SHA (mêmes valeurs que dans envoyer-iso.sh).
 import sys, glob, re
 W, V = sys.argv[1], sys.argv[2]
