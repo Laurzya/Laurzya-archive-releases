@@ -15,7 +15,7 @@ QUI=$(stat -c %U "$F/storage"); GRP=$(stat -c %G "$F/storage"); D=$(date +%Y%m%d
 BASE=$(php -r '$c = require $argv[1]; echo $c["database"]["database"];' "$F/config.php")
 LIGNE="    ...require __DIR__.'/laurzya/reglages.php',"
 PAQUET=${PAQUET:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/claude/project-thread-bs5imj/site/laurzya-forum-complet.tar.gz}
-SHA=2c89e0ba38799e90f8ea5078d0ab483ba6df4163c0844154f4b9440d2d35efa8
+SHA=40b4f09e73b6b443c09be0784f44cc04b575d3d4e829963eaa675f4cb1aafa02
 www() { ( cd "$F" && runuser -u "$QUI" -- env HOME=/tmp COMPOSER_HOME=/tmp/composer-www COMPOSER_NO_INTERACTION=1 "$@" ); }
 H=$(sed 's#^https\?://##; s#[:/].*##' <<< "$U")
 marche() { local p c; for p in / /all /api; do c=$(curl -s -m 40 -o /dev/null -w '%{http_code}' --resolve "$H:443:127.0.0.1" "$U$p"); [ "$c" = 200 ] || { echo "        $p répond $c"; return 1; }; done; }
