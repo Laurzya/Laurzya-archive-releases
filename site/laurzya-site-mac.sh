@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20270101-d.tar.gz
-SHA=7c60a6b98916995063857df3f9507ca6d0f782688965b3b92798295264196e9f
+SITE=laurzya-site-20270101-e.tar.gz
+SHA=c50a486a37bcde83144917fb5acadeca9fb0c3f6494acf3bbe857aa716319eeb
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -69,6 +69,7 @@ grep -q "Ananas" "$WEB/linux.html" && [ "$(code img/ananas.svg)" = "200" ] && ec
 grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/linux.html" && grep -q "https://iso.laurzya.com/laurzya-linux-" "$WEB/telechargements.html" && echo "OK      bouton Télécharger de Laurzya Linux" || { echo "PROBLEME : bouton de Laurzya Linux"; OK=0; }
 grep -q "Debian 13 Stable" "$WEB/linux.html" && grep -q "isobox" "$WEB/linux.html" && echo "OK      ananas et Debian 13 Stable" || { echo "PROBLEME : ananas de Laurzya Linux"; OK=0; }
 grep -q 'data-i18n="maj.p2"' "$WEB/linux.html" && grep -q '"maj.p2"' "$WEB/js/site.js" && echo "OK      Laurzya Linux : texte sur les mises à jour" || { echo "PROBLEME : texte sur les mises à jour"; OK=0; }
+grep -q "statistiques générales" "$WEB/confidentialite.html" && grep -q "FreeBSD 15.1 et 15.2" "$WEB/telechargements.html" && grep -q "© 2027" "$WEB/index.html" && echo "OK      statistiques, FreeBSD 15.2 et année 2027" || { echo "PROBLEME : statistiques, FreeBSD 15.2 ou année"; OK=0; }
 if grep -q "existe pas encore pour OpenBSD" "$WEB/telechargements.html" "$WEB/js/site.js" || grep -q "Windows 10 LTS" "$WEB"/*.html || ! grep -q 'id="signature"' "$WEB/telechargements.html"; then echo "PROBLEME : textes OpenBSD, Windows ou fichiers non signés"; OK=0; else echo "OK      textes OpenBSD, Windows et fichiers non signés"; fi
 D=$(cat "$WEB"/*.html | grep -o '<meta name="description" content="[^"]*"' | sort | uniq -d | wc -l)
 if [ "$D" = 0 ] && ! grep -q "simples et gratuites" "$WEB"/*.html "$WEB/js/site.js"; then echo "OK      une description par page pour les moteurs de recherche"; else echo "PROBLEME : descriptions des pages"; OK=0; fi
