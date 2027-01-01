@@ -18,8 +18,8 @@ SERVEUR=${LAURZYA_SERVEUR:-$(cat "$D/serveur" 2>/dev/null || true)}   # demande 
 SECOURS=$HOME/laurzya-cle-de-secours.asc
 export GNUPGHOME=$D/cle
 GPG_TTY=$(tty 2>/dev/null) && export GPG_TTY || true
-# depot GitHub : nom du paquet. Ni Mail (sur demande) ni PDF (en construction) : choix de Laurzya.
-APPLIS="laurzya-archive:laurzya-archive laurzya-remote:laurzya-remote laurzya-capture:laurzya-capture laurzya-studio:laurzya-studio laurzya-iphone:laurzya-mobile laurzya-boot:laurzya-boot laurzya-rootcheck:laurzya-root-check laurzya-drive:laurzya-drive"
+# depot GitHub : nom du paquet (: dossier dans ce depot, pour laurzya-systeme). Ni Mail (sur demande) ni PDF (en construction) : choix de Laurzya.
+APPLIS="laurzya-archive:laurzya-archive laurzya-remote:laurzya-remote laurzya-capture:laurzya-capture laurzya-studio:laurzya-studio laurzya-iphone:laurzya-mobile laurzya-boot:laurzya-boot laurzya-rootcheck:laurzya-root-check laurzya-drive:laurzya-drive laurzya-boot:laurzya-systeme:laurzya-linux/systeme/"
 SSH=(${LAURZYA_SSH:-ssh})
 
 die() { echo "PROBLEME : $*" >&2; exit 1; }
@@ -77,8 +77,8 @@ signer() {
     echo "== 1/4 Dernieres versions publiees"
     CHANGE=0; : > "$N/versions"; : > "$N/Packages"
     for a in $APPLIS; do
-        depot=${a%%:*}; p=${a##*:}
-        curl -fsSL -m 60 -H 'Cache-Control: no-cache' "$SOURCE/$depot-releases/main/latest.json" -o "$N/j" || die "$p : liste des versions illisible. Verifie la connexion."
+        IFS=: read -r depot p ou <<< "$a"; ou="$depot-releases/main/$ou"
+        curl -fsSL -m 60 -H 'Cache-Control: no-cache' "$SOURCE/${ou}latest.json" -o "$N/j" || die "$p : liste des versions illisible. Verifie la connexion."
         lu=$(python3 -I - "$N/j" 2>/dev/null <<'PY'
 import json, re, sys
 d = json.load(open(sys.argv[1])); v, f, s = d["version"], d["deb"]["file"], d["deb"]["sha256"].lower()
@@ -98,7 +98,7 @@ PY
         if [ "$v" = "$avant" ]; then echo "   $p $v (deja signe)"; else echo " * $p ${avant:-nouveau} -> $v"; CHANGE=1; fi
         deb="$C/${p}_${v}_amd64.deb"
         if ! echo "$s  $deb" | sha256sum -c --status 2>/dev/null; then
-            curl -fsSL "$SOURCE/$depot-releases/main/$f" -o "$deb.part" || die "$p : telechargement impossible."
+            curl -fsSL "$SOURCE/$ou$f" -o "$deb.part" || die "$p : telechargement impossible."
             mv "$deb.part" "$deb"
         fi
         fiche "$deb" "$p" "$v" "$s" >> "$N/Packages"

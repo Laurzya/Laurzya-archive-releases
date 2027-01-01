@@ -8,8 +8,8 @@
     "sha256": "63654c147358f53b21e622ae99056c269904eaa55735e3a8812104248d03a281"
   },
   "deb": {
-    "file": "4.2.1/laurzya-archive_4.2.1_amd64.deb",
-    "sha256": "17af34b85503d05da9d5df51050cb373135ea99952a9c1594cd4ad0a00d54f57"
+    "file": "4.2.2/laurzya-archive_4.2.2_amd64.deb",
+    "sha256": "b0dbfab6bc9cc1f8298e0c97e0dddcacdfa919017894c1df6b865051762fde90"
   },
   "dmg": {
     "file": "4.2.1/laurzya-archive_4.2.1_universal.dmg",
