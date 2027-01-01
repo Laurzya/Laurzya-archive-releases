@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20270101-e.tar.gz
-SHA=c50a486a37bcde83144917fb5acadeca9fb0c3f6494acf3bbe857aa716319eeb
+SITE=laurzya-site-20270101-f.tar.gz
+SHA=6e05745cd4bfa9a8fdfee9f9ac80dacb6839cd5f439603207f0f1294af2a5355
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -80,7 +80,8 @@ echo '40 3 * * * root find /var/backups/laurzya-site -type f -name "*.sql*" -mti
 if grep -q 'data-i18n="priv.ps3"' "$WEB/confidentialite.html" && grep -qs '^MaxRetentionSec=1month$' "$J" && systemctl is-active -q systemd-journald && [ -s /etc/cron.d/laurzya-menage ]; then echo "OK      confidentialité : texte et durées"; else echo "PROBLEME : confidentialité, texte ou durées"; OK=0; fi
 N=$(wc -l < "$WEB/SHA256SUMS.txt" 2>/dev/null || echo 0)
 if [ "$N" -ge 40 ] && [ "$(code SHA256SUMS.txt)" = 200 ] && (cd "$T" && sha256sum -c --status --ignore-missing "$WEB/SHA256SUMS.txt") && (cd "$T/openbsd" && sha256sum -c --status --ignore-missing "$WEB/SHA256SUMS.txt") && [ "$(code debian/laurzya.sources)" = 200 ]; then echo "OK      $N empreintes SHA-256 et dépôt Debian signé"; else echo "PROBLEME : empreintes SHA-256 ($N) ou dépôt Debian"; OK=0; fi
-grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "<h1>Laurzya Scan" "$WEB/scan.html" && echo "OK      Laurzya Scan s'appelle Laurzya Security" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
+grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "Laurzya Scan" "$WEB"/*.html "$WEB/js/site.js" && echo "OK      Laurzya Security, sans l'ancien nom" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
+grep -q "zya install laurzya-remote" "$WEB/telechargements.html" && grep -q '"rep.z"' "$WEB/js/site.js" && echo "OK      commande zya dans la partie Debian" || { echo "PROBLEME : commande zya"; OK=0; }
 if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
 echo
