@@ -1,7 +1,7 @@
 #!/usr/bin/python3 -I
 # Compare chaque appli et chaque système du site à la dernière version publiée, et dit clairement ce qui manque ou est en retard.
 # Lancé à la fin de laurzya-site-mac.sh. Ne change rien. Sort en erreur seulement si un fichier publié n'est pas (ou mal) sur le site.
-import json, os, sys, urllib.request
+import re, json, os, sys, urllib.request
 WEB = os.environ.get("WEB", "/var/www/laurzya")
 G = "https://raw.githubusercontent.com/Laurzya/"
 DEPOTS = {"mail": "Laurzya-mail", "remote": "Laurzya-remote", "capture": "Laurzya-capture", "archive": "Laurzya-archive", "studio": "laurzya-studio",
@@ -20,13 +20,16 @@ def lit(u):
 site = json.load(open(f"{WEB}/versions.json"))
 mac, obsd = ((os.environ.get(x) or "").split() for x in ("MAC", "OBSD"))  # confirmées par un essai réel
 mauvais, attente = 0, []
+def numero(m, k):  # un paquet peut être plus récent que le numéro général : le dossier du fichier fait foi
+    v = (m[k].get("file") or "").split("/")[0] if isinstance(m[k], dict) else ""
+    return v if re.fullmatch(r"[0-9]+(\.[0-9]+)+", v) else m["version"]
 num = lambda v: [int(x) for x in v.split(".")]
 for a, d in DEPOTS.items():
     b, pub = f"{G}{d}-releases/main/", {}
     if a == "mail":
         v = os.environ["MAIL"]; pub = {"deb": v, "rpm": v, "pkg": v, "dmg": v, "exe": os.environ["MAIL_WIN"]}
     else:
-        m = lit(b + "latest.json"); pub = {k: m["version"] for k in ("deb", "rpm", "dmg") if k in m}
+        m = lit(b + "latest.json"); pub = {k: numero(m, k) for k in ("deb", "rpm", "dmg") if k in m}
         if "exe" in m: pub["exe"] = m["exe"]["file"].split("/")[0]  # Windows : son propre numéro
     for k, f in (("pkg", "latest-freebsd.json"), ("tgz", "latest-openbsd.json")):
         if a == "mail" and k == "pkg": continue
