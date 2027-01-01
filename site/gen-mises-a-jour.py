@@ -3,15 +3,15 @@
 # Usage : gen-mises-a-jour.py <dossier du site> [--menu]
 # --menu ajoute la phrase sur le menu de démarrage : seulement quand elle est vérifiée.
 import re, json, glob, sys
-W, V, MENU = sys.argv[1], "20270101b", "--menu" in sys.argv
+W, V, MENU = sys.argv[1], "20270101c", "--menu" in sys.argv
 T = {
 "maj.h": ("Une installation, puis des mises à jour", "Install once, then just update", "Una instalación y después actualizaciones"),
 "maj.p1": ("Une seule installation suffit. Les mises à jour signées se font toutes seules, peu après le démarrage, ou dès que vous tapez « zya update ». Un fond d'écran que vous avez choisi n'est jamais remplacé.",
  "You only install it once. Signed updates run on their own, shortly after startup, or as soon as you type “zya update”. A wallpaper you have chosen is never replaced.",
  "Basta con una sola instalación. Las actualizaciones firmadas se hacen solas, poco después del arranque, o en cuanto usted escribe «zya update». Un fondo de pantalla que usted haya elegido nunca se reemplaza."),
-"maj.p2": ("Laurzya Linux suit le rythme de Debian 13 : à chaque nouvelle version intermédiaire, son numéro change et le fruit reste le même. Après la 1.0 Ananas viendront la 1.1, la 1.2, etc. Une nouvelle ISO ne sera proposée que pour de gros changements.",
+"maj.p2": ("Laurzya Linux suit le rythme de Debian 13 : à chaque nouvelle version intermédiaire, son numéro change et le fruit reste le même. Après la 1.0 Ananas viendront la 1.1, la 1.2, et ainsi de suite. Une nouvelle ISO ne sera proposée que pour de gros changements.",
  "Laurzya Linux follows the pace of Debian 13: with each new point release, its number changes and the fruit stays the same. After 1.0 Ananas (pineapple) come 1.1, 1.2 and so on. A new ISO will only be offered for major changes.",
- "Laurzya Linux sigue el ritmo de Debian 13: con cada nueva versión intermedia, su número cambia y la fruta sigue siendo la misma. Después de la 1.0 Ananas (piña) vendrán la 1.1, la 1.2, etc. Solo se ofrecerá una nueva ISO cuando haya grandes cambios."),
+ "Laurzya Linux sigue el ritmo de Debian 13: con cada nueva versión intermedia, su número cambia y la fruta sigue siendo la misma. Después de la 1.0 Ananas (piña) vendrán la 1.1, la 1.2, y así sucesivamente. Solo se ofrecerá una nueva ISO cuando haya grandes cambios."),
 "linux.nom": ("Les grandes versions suivantes porteront le nom d'autres fruits exotiques.",
  "The next major versions will be named after other exotic fruits.",
  "Las siguientes versiones principales llevarán el nombre de otras frutas exóticas."),
