@@ -83,7 +83,7 @@ $db->transaction(function () use ($mode, $s, $ecrire) {
     $s->set('allow_sign_up', '1');
     $s->set('welcome_title', 'Bienvenue sur le forum Laurzya Linux');
     $url = fn ($slug) => '/p/'.\FoF\Pages\Page::query()->where('slug', $slug)->value('id')."-$slug";
-    $s->set('welcome_message', "Posez vos questions, aidez les autres membres et proposez vos idées. Avant d'écrire, lisez les <a href=\"{$url('regles-du-forum')}\">règles du forum</a>.<br>Ask your questions, help other members and share your ideas. Before posting, read the <a href=\"{$url('forum-rules')}\">forum rules</a>.<br>Haga sus preguntas, ayude a los demás miembros y proponga sus ideas. Antes de escribir, lea las <a href=\"{$url('reglas-del-foro')}\">reglas del foro</a>.");
+    $s->set('welcome_message', "Posez vos questions, aidez les autres membres et proposez vos idées. Avant d'écrire, lisez les <a style=\"color:#fff;text-decoration:underline\" href=\"{$url('regles-du-forum')}\">règles du forum</a>.<br>Ask your questions, help other members and share your ideas. Before posting, read the <a style=\"color:#fff;text-decoration:underline\" href=\"{$url('forum-rules')}\">forum rules</a>.<br>Haga sus preguntas, ayude a los demás miembros y proponga sus ideas. Antes de escribir, lea las <a style=\"color:#fff;text-decoration:underline\" href=\"{$url('reglas-del-foro')}\">reglas del foro</a>.");
 
     // Contrôle avec un membre imaginaire, jamais enregistré
     $m = new User(); $m->is_email_confirmed = true;
