@@ -55,7 +55,8 @@ use Flarum\User\User;
 if ($mode === 'courriel') {
     $d = $s->get('mail_driver');
     echo "        envoi par « $d »", $d === 'smtp' ? ' : '.$s->get('mail_host').', port '.$s->get('mail_port') : '', ', de ', $s->get('mail_from'), "\n";
-    if (!getenv('LAURZYA_ESSAI') && in_array($d, ['log', 'array', null, ''], true)) { echo "PROBLEME : les e-mails sont seulement notés dans un journal, jamais envoyés\n"; exit(1); }
+    // « mail » (PHP) accepte un message même s'il ne part jamais : seul smtp est sûr
+    if ($d !== 'smtp') { echo "PROBLEME : l'envoi d'e-mails n'est pas réglé sur SMTP (Administration > E-mail)\n"; exit(1); }
     try {
         $app->make(\Illuminate\Contracts\Mail\Mailer::class)->raw("Bonjour,\n\nCet e-mail prouve que le forum sait envoyer ses messages de confirmation.\n\nForum Laurzya Linux", function ($m) use ($argv) { $m->to($argv[3])->subject('Forum Laurzya Linux : essai'); });
         echo "OK      e-mail d'essai accepté par le serveur d'envoi, pour {$argv[3]}\n";
