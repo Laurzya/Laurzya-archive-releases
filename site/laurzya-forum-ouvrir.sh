@@ -1,15 +1,19 @@
 #!/bin/bash
 # Sur le SERVEUR : ouvre le forum (inscriptions, messages, texte d'accueil), ou le referme vite.
 #  - essaie d'abord l'envoi d'un vrai e-mail : sans e-mail de confirmation, personne ne pourrait finir son inscription
-#  - Installation, Entraide, Idées : les membres ouvrent des discussions et répondent. Annonces : ils répondent seulement.
+#  - nouvelle rubrique « Présentations »
+#  - Présentations, Installation, Entraide, Idées : les membres ouvrent des discussions et répondent. Annonces : ils répondent seulement.
+#  - les membres peuvent signaler un message
+#  - double authentification disponible (à activer ensuite dans les paramètres du compte)
 #  - 5 inscriptions par heure au plus depuis une même adresse, 60 par heure pour tout le forum
 # Au moindre échec, tout est remis comme avant. Peut être relancé sans risque.
+# Téléphone perdu (double authentification) : sudo bash laurzya-forum-ouvrir.sh perdu Laurzya
 # Ouvrir : sudo bash laurzya-forum-ouvrir.sh        Refermer : sudo bash laurzya-forum-ouvrir.sh fermer
 set -uo pipefail
 export LC_ALL=C.UTF-8
 F=${FORUM:-/var/www/flarum}; SAUV=${SAUV:-/var/backups/laurzya-site}; U=${URL:-https://forum.laurzya.com}; A=${ADRESSE:-contact@laurzya.com}
 [ "$(id -u)" = 0 ] && [ -f "$F/config.php" ] && [ -f "$F/extend.php" ] || { echo "PROBLEME : à lancer sur le serveur, avec sudo"; exit 1; }
-MODE=${1:-ouvrir}; case "$MODE" in ouvrir|fermer) ;; *) echo "Choix possibles : ouvrir ou fermer"; exit 1 ;; esac
+MODE=${1:-ouvrir}; case "$MODE" in ouvrir|fermer|perdu) ;; *) echo "Choix possibles : ouvrir, fermer ou perdu"; exit 1 ;; esac
 QUI=$(stat -c %U "$F/storage"); GRP=$(stat -c %G "$F/storage"); B="$SAUV/forum-avant-$MODE-$(date +%Y%m%d-%H%M%S)"
 BASE=$(php -r '$c = require $argv[1]; echo $c["database"]["database"];' "$F/config.php")
 LIGNE="    ...require __DIR__.'/laurzya/inscriptions.php',"
@@ -19,12 +23,18 @@ lire() { curl -s -m 40 --resolve "$H:443:127.0.0.1" "$U$1"; }
 marche() { local p c; for p in / /all /api; do c=$(curl -s -m 40 -o /dev/null -w '%{http_code}' --resolve "$H:443:127.0.0.1" "$U$p"); [ "$c" = 200 ] || { echo "        $p répond $c"; return 1; }; done; }
 recharger() { local s; s=$(systemctl list-units --plain --no-legend 'php*-fpm.service' 2>/dev/null | awk 'NR==1{print $1}'); [ -z "$s" ] || systemctl reload "$s"; }
 
+PRE=$(php -r '$c = require $argv[1]; echo $c["database"]["prefix"] ?? "";' "$F/config.php")
+actif() { mariadb "$BASE" -N -e "select \`value\` from \`${PRE}settings\` where \`key\`='extensions_enabled'" | grep -q "\"$1\""; }
+activer() { actif "$1" || www php flarum extension:enable "$1" >> "$B/plugins" 2>&1; actif "$1"; }
+if [ "$MODE" = perdu ]; then www php flarum twofactor:disable "${2:-Laurzya}" --force; exit; fi
+
 echo "== 1/4 Sauvegarde"
-mkdir -p "$SAUV" && mkdir -m 700 "$B" && mariadb-dump --single-transaction "$BASE" > "$B/base.sql" && cp -a "$F/extend.php" "$B/" || { echo "PROBLEME : sauvegarde impossible, rien n'a été changé"; exit 1; }
+mkdir -p "$SAUV" && mkdir -m 700 "$B" && mariadb-dump --single-transaction "$BASE" > "$B/base.sql" && mariadb-dump --single-transaction "$BASE" "${PRE}settings" "${PRE}group_permission" > "$B/reglages.sql" && cp -a "$F/extend.php" "$B/" || { echo "PROBLEME : sauvegarde impossible, rien n'a été changé"; exit 1; }
 echo "OK      $B"
 retour() {
   echo "PROBLEME : $1. Je remets le forum d'avant."
-  cat "$B/extend.php" > "$F/extend.php"; mariadb "$BASE" < "$B/base.sql"
+  cat "$B/extend.php" > "$F/extend.php"; mariadb "$BASE" < "$B/reglages.sql"
+  if [ -d "$B/vendor" ]; then mv "$F/vendor" "$B/vendor-rate" && mv "$B/vendor" "$F/vendor" && cp -a "$B/composer.json" "$B/composer.lock" "$F/"; fi
   www php flarum cache:clear > /dev/null 2>&1; recharger
   marche && echo "OK      le forum est comme avant" || echo "PROBLEME : préviens Claude, sauvegarde dans $B"; exit 1
 }
@@ -53,7 +63,8 @@ if ($mode === 'courriel') {
 }
 
 $ecrire = '/(startDiscussion|discussion\.reply|startWithoutApproval|replyWithoutApproval)$/';
-$db->transaction(function () use ($mode, $s, $ecrire) {
+$tous = '/(startDiscussion|discussion\.reply|startWithoutApproval|replyWithoutApproval|flagPosts)$/';
+$db->transaction(function () use ($mode, $s, $ecrire, $tous) {
     if ($mode === 'fermer') {
         // Les droits retirés sont gardés pour la réouverture ; un second « fermer » ne les écrase pas
         $p = Permission::query()->where('group_id', '<>', 1)->get()->filter(fn ($r) => preg_match($ecrire, $r->permission));
@@ -65,17 +76,32 @@ $db->transaction(function () use ($mode, $s, $ecrire) {
         echo 'OK      ', $p->count(), " droits d'écriture mis de côté\n";
         return;
     }
-    $tags = Tag::query()->whereIn('slug', ['annonces', 'installation', 'entraide', 'idees'])->get()->keyBy('slug');
-    if ($tags->count() !== 4) throw new \RuntimeException('il manque une rubrique');
+    $rub = ['annonces', 'presentations', 'installation', 'entraide', 'idees'];
+    if (!Tag::query()->where('slug', 'presentations')->exists()) {
+        $t = Tag::build('Présentations', 'presentations', 'Présentez-vous et faites connaissance. · Introduce yourself. · Preséntese.', '#B0467A', 'fas fa-handshake', false);
+        $t->is_primary = true;
+        $t->save();
+        foreach ($rub as $i => $slug) Tag::query()->where('slug', $slug)->update(['position' => $i]);
+        echo "OK      rubrique « Présentations » créée\n";
+    }
+    // Règle 3 : citer aussi la nouvelle rubrique
+    foreach (['regles-du-forum' => ['Installation, Entraide ou Idées.', 'Présentations, Installation, Entraide ou Idées.'],
+        'forum-rules' => ['Installation, Entraide (help) or Idées (ideas).', 'Présentations (introductions), Installation, Entraide (help) or Idées (ideas).'],
+        'reglas-del-foro' => ['Installation (instalación), Entraide (ayuda) o Idées (ideas).', 'Présentations (presentaciones), Installation (instalación), Entraide (ayuda) o Idées (ideas).']] as $slug => [$de, $a]) {
+        $pg = \FoF\Pages\Page::query()->where('slug', $slug)->first();
+        if ($pg && str_contains($pg->content, $de) && !str_contains($pg->content, $a)) { $pg->content = str_replace($de, $a, $pg->content); $pg->save(); }
+    }
+    $tags = Tag::query()->whereIn('slug', $rub)->orderBy('position')->get()->keyBy('slug');
+    if ($tags->count() !== 5) throw new \RuntimeException('il manque une rubrique');
     $a = $tags['annonces']->id;
     $droits = json_decode($s->get('laurzya.droits_fermes') ?: '[]', true);
     if (getenv('DROITS')) $droits = array_merge($droits, json_decode(file_get_contents(getenv('DROITS')), true)['perms'] ?? []);
     // 3 = membres, seulement après confirmation de leur adresse e-mail
-    foreach (['startDiscussion', 'discussion.reply', 'discussion.startWithoutApproval', 'discussion.replyWithoutApproval', "tag$a.discussion.reply", "tag$a.discussion.replyWithoutApproval"] as $p)
+    foreach (['startDiscussion', 'discussion.reply', 'discussion.startWithoutApproval', 'discussion.replyWithoutApproval', "tag$a.discussion.reply", "tag$a.discussion.replyWithoutApproval", 'discussion.flagPosts', "tag$a.discussion.flagPosts"] as $p)
         $droits[] = ['group_id' => 3, 'permission' => $p];
     foreach ($droits as $r) {
         // Jamais pour les visiteurs, ni « ouvrir une annonce » pour un autre que l'administrateur
-        if ((int) $r['group_id'] <= 2 || !preg_match($ecrire, $r['permission']) || in_array($r['permission'], ["tag$a.startDiscussion", "tag$a.discussion.startWithoutApproval"], true)) continue;
+        if ((int) $r['group_id'] <= 2 || !preg_match($tous, $r['permission']) || in_array($r['permission'], ["tag$a.startDiscussion", "tag$a.discussion.startWithoutApproval"], true)) continue;
         $q = Permission::query()->where('group_id', $r['group_id'])->where('permission', $r['permission']);
         if (!$q->exists()) Permission::query()->insert(['group_id' => $r['group_id'], 'permission' => $r['permission']]);
     }
@@ -141,7 +167,13 @@ if [ "$MODE" = ouvrir ]; then
   echo "== 2/4 Essai d'un e-mail"
   www php "$F/laurzya/ouvrir.php" "$F" courriel "$A" 2>&1 | tee "$B/courriel"
   grep -q '^OK ' "$B/courriel" || { echo "PROBLEME : le forum ne sait pas envoyer d'e-mails. Rien n'a été changé, le forum reste fermé. Copie-colle ce résultat à Claude."; exit 1; }
-  echo "== 3/4 Ouverture"
+  echo "== 3/4 Protections et ouverture (1 minute environ)"
+  if [ ! -d "$F/vendor/ianm/twofactor" ]; then
+    cp -a "$F/composer.json" "$F/composer.lock" "$B/" && cp -a "$F/vendor" "$B/vendor.copie" && mv "$B/vendor.copie" "$B/vendor" || { echo "PROBLEME : sauvegarde du plugin impossible, rien n'a été changé"; exit 1; }
+    www env COMPOSER_HOME=/tmp/composer-www COMPOSER_NO_INTERACTION=1 composer require "ianm/twofactor:^2.1" --prefer-dist --no-progress > "$B/plugins" 2>&1 || { tail -8 "$B/plugins"; retour "téléchargement du plugin impossible"; }
+  fi
+  activer flarum-flags && activer ianm-twofactor && www php flarum migrate >> "$B/plugins" 2>&1 || { tail -8 "$B/plugins"; retour "activation du plugin impossible"; }
+  echo "OK      signalement et double authentification en place"
   if ! grep -qxF "$LIGNE" "$F/extend.php"; then
     [ "$(grep -cE '^return \[' "$F/extend.php")" = 1 ] || retour "fichier extend.php inattendu"
     L="$LIGNE" awk '{print} /^return \[/ {print ENVIRON["L"]}' "$B/extend.php" > "$B/extend.nouveau" && cat "$B/extend.nouveau" > "$F/extend.php"
