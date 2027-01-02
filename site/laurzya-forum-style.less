@@ -1,0 +1,102 @@
+// Le texte ne touche plus le bord des cadres
+.Post { padding-left: 16px !important; padding-right: 16px !important; }
+.Pages-container { padding: 14px 16px; }
+// Pages libres : sans cela, les retours à la ligne du texte doublent les espaces
+.Pages .Pages-container, .Pages .Pages-container .Post-body { white-space: normal; }
+.Pages .Pages-container li { margin-bottom: 8px; }
+.ReplyPlaceholder { margin-left: 0 !important; margin-right: 0 !important; }
+
+// ---- v11 (2 janvier 2027) : menus lisibles, formes plus rondes, icônes en pastilles ----
+// « html » devant chaque règle : passe après le CSS collé dans l'administration
+html:root[data-theme] { --muted-color: var(--lz-muted); --control-color: var(--lz-muted); --lz-r: 24px; --lz-bord: #9AA8CC; --lz-tuile: #DDE3F3; --lz-champ: #D9E0F2; --lz-lien: #174FB0; --link-color: var(--lz-lien); }
+html:root[data-theme^="dark"] { --lz-bord: #3A4B69; --lz-tuile: #2B3850; --lz-champ: #18202D; --lz-lien: #8FB8FA; }
+
+// Menus ouverts dans un bandeau bleu : ils héritaient du texte blanc
+html .Dropdown-menu, html .Hero .Dropdown-menu, html .UserCard .Dropdown-menu { background: var(--lz-card) !important; border: 1px solid var(--lz-bord) !important; border-radius: 18px !important; padding: 8px !important; text-shadow: none; }
+html .Hero .Dropdown-menu .Button, html .Hero .Dropdown-menu .Button *, html .Hero .Dropdown-menu a, html .Hero .Dropdown-menu a *,
+html .Dropdown-menu > li > a, html .Dropdown-menu > li > button, html .Dropdown-menu > li > button * { color: var(--lz-title) !important; text-shadow: none; }
+html .Dropdown-menu > li > a, html .Dropdown-menu > li > button, html .Hero .Dropdown-menu .Button { background: transparent !important; border: 0 !important; border-radius: 12px !important; box-shadow: none !important; }
+html .Dropdown-menu > li > a:hover, html .Dropdown-menu > li > button:hover, html .Hero .Dropdown-menu .Button:hover { background: var(--lz-hover) !important; }
+html .Dropdown-menu .Button-icon { color: var(--lz-accent) !important; }
+html .Dropdown-menu .item-delete .Button, html .Dropdown-menu .item-delete .Button * { color: #B3122E !important; }
+html[data-theme^="dark"] .Dropdown-menu .item-delete .Button, html[data-theme^="dark"] .Dropdown-menu .item-delete .Button * { color: #FF9AA8 !important; }
+html .Dropdown-separator { background: var(--lz-line) !important; }
+
+// Bandeaux : arrondis, décollés du bord, avec des facettes comme sur le site
+html .Hero, html .UserHero { border-radius: 26px !important; margin: 10px 14px 0 !important; }
+html .UserHero, html .UserHero .darkenBackground { border-radius: 26px !important; } html .UserHero .darkenBackground { background: transparent !important; }
+html .Hero, html .UserHero { background: linear-gradient(118deg, #5A78F4 0 19%, rgba(90,120,244,0) 19.1%), linear-gradient(118deg, rgba(124,98,242,0) 74.9%, #7C62F2 75%), linear-gradient(135deg, #3b82f6 0%, #5B63EE 55%, #8b5cf6 100%) !important; }
+html[data-theme^="dark"] .Hero, html[data-theme^="dark"] .UserHero { background: linear-gradient(118deg, #335AB8 0 19%, rgba(51,90,184,0) 19.1%), linear-gradient(118deg, rgba(90,61,180,0) 74.9%, #5A3DB4 75%), linear-gradient(135deg, #2f5fc4 0%, #4f46c8 55%, #6d3fc4 100%) !important; }
+html .WelcomeHero .Hero-title, html .WelcomeHero h1 { font-size: 1.7rem; }
+
+// Colonnes et cartes
+html .Page-content { min-width: 0; }
+html .Page-sidebar, html .Page-content, html .Pages-container, html .FofWidgets-Widget, html .UserDirectoryList, html .PagesPage-list { border-radius: var(--lz-r) !important; border-color: var(--lz-bord) !important; }
+html .DiscussionListItem, html .Post, html .PostListItem { border-radius: 22px !important; border-color: var(--lz-bord) !important; }
+html .FofWidgets-Widget-content { border: 0 !important; box-shadow: none !important; padding: 0 !important; margin: 0 !important; }
+html .FofWidgets-Widget { padding: 16px !important; }
+
+// Menu de gauche : dans sa carte, icônes blanches sur pastilles de couleur
+@media (min-width: 768px) {
+  html .Page-sidebar { padding: 14px !important; align-self: flex-start; height: auto !important; }
+  html .Page-sidebar .sideNav, html .Page-sidebar .sideNav > ul { width: 100% !important; }
+  html .sideNav .Dropdown-menu { background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
+  html .sideNav .Dropdown--select .Dropdown-menu > li > a { display: flex; align-items: center; gap: 12px; padding: 6px 14px 6px 6px !important; margin-bottom: 4px; border-radius: 999px !important; }
+  html .sideNav .Dropdown--select .Dropdown-menu > li > a .Button-icon { flex: none; width: 30px !important; height: 30px; line-height: 30px; margin: 0 !important; float: none; text-align: center; font-size: 14px; border-radius: 10px; background: var(--p, #1F63D6) !important; color: #fff !important; }
+  html .sideNav li:nth-child(6n+1) { --p: #1F63D6; } html .sideNav li:nth-child(6n+2) { --p: #7C3AED; } html .sideNav li:nth-child(6n+3) { --p: #D01844; }
+  html .sideNav li:nth-child(6n+4) { --p: #C2500A; } html .sideNav li:nth-child(6n+5) { --p: #047857; } html .sideNav li:nth-child(6n) { --p: #0E7490; }
+  html .sideNav li.active > a .Button-icon { background: #3A3FB8 !important; }
+  html .sideNav .Dropdown--select .Dropdown-menu > li.active > a { background: var(--lz-grad) !important; }
+  html .sideNav .Dropdown--select .Dropdown-menu > li.active > a, html .sideNav .Dropdown--select .Dropdown-menu > li.active > a * { color: #fff !important; }
+  html .sideNav .Button-badge { margin-left: 6px; }
+}
+
+// Discussions : léger relief au passage de la souris
+html .DiscussionListItem { position: relative; overflow: visible; transition: transform .15s ease, box-shadow .15s ease; }
+@media (hover: hover) { html .DiscussionListItem:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(31,45,110,.2); } }
+@media (prefers-reduced-motion: reduce) { html .DiscussionListItem, html .DiscussionListItem:hover { transition: none; transform: none; } }
+html .TagLabel { border-radius: 999px !important; padding: 3px 10px !important; }
+html .Avatar { box-shadow: 0 0 0 2px var(--lz-card), 0 0 0 4px #7B86F0; }
+html .Avatar, html .Avatar * { text-shadow: 0 1px 2px rgba(20,25,60,.55); }
+html .Header-secondary .Avatar, html .NotificationList .Avatar { box-shadow: none; }
+
+// Boutons, champs et fenêtres
+html .Button { border-radius: 999px !important; }
+html .Button--primary, html .Button--primary .Button-label, html .Button--primary .icon { color: #fff !important; }
+html .FormControl, html .Select-input, html .TagsInput, html .Search-input input { border-radius: 16px !important; background: var(--lz-champ) !important; color: var(--lz-title) !important; border: 1px solid var(--lz-bord) !important; }
+html .FormControl::placeholder { color: var(--lz-muted) !important; opacity: 1; }
+html .Modal-content { border-radius: 26px !important; overflow: hidden; }
+html .Modal-header, html .Modal-body, html .Modal-footer { background: var(--lz-card) !important; color: var(--lz-title); }
+html .Modal-footer, html .Modal .helpText { color: var(--lz-muted) !important; }
+html .Composer { border-radius: 24px 24px 0 0 !important; }
+html .Alert { border-radius: 18px !important; }
+html .Post-body blockquote { border-radius: 0 16px 16px 0; } html .Post-body pre { border-radius: 16px; }
+html .HeaderListItem-excerpt, html .Post-header, html .PostUser-source { color: var(--lz-muted) !important; }
+html .Post-controls .Button, html .Post-actions .Button { color: var(--lz-muted); }
+html[data-theme^="dark"] { --lz-title: #F3F7FC; }
+
+html .TagsInput { padding-top: 4px; padding-bottom: 4px; } html .TagsInput .FormControl, html .TagsInput input { border: 0 !important; box-shadow: none !important; background: transparent !important; outline: 0; }
+@media (min-width: 768px) { html .DiscussionPage .Page-sidebar { padding: 10px !important; } html .DiscussionPage .Page-sidebar .Button { padding-left: 10px; padding-right: 10px; } }
+html .Composer .Button--link, html .Composer .Button--link .icon { color: var(--lz-muted); }
+html .Badge .icon { color: #fff !important; }
+html .Checkbox-display .fa-check { color: #2F7D0A; } html .Checkbox-display .fa-times { color: #6B7480; }
+html[data-theme^="dark"] .Checkbox-display .fa-check { color: #8FD16A; } html[data-theme^="dark"] .Checkbox-display .fa-times { color: #A3B0C0; }
+html[data-theme^="dark"] .SelectTagListItem-name, html[data-theme^="dark"] .SelectTagListItem-icon .icon { color: var(--lz-title) !important; }
+html .Button.Button--primary { border-radius: 999px !important; }
+html .Hero .TagLabel { border-radius: 999px !important; padding: 4px 14px !important; }
+html .Post-body pre { overflow: hidden; } html .Post-body pre code { border: 0 !important; background: transparent !important; }
+@media (min-width: 768px) { html .DiscussionPage .Page-sidebar { margin-top: 10px !important; } }
+html .ReplyPlaceholder { width: 100% !important; }
+html .Modal, html .Modal-dialog { border-radius: 26px !important; }
+
+// Téléphone : le voile gris passait par-dessus le menu, on ne pouvait plus rien y toucher (ni s'inscrire)
+@media (max-width: 800px) { html #app { z-index: auto !important; } html body::before, html body::after { display: none; } }
+@media (max-width: 767px) { html .Hero, html .UserHero { margin: 10px 10px 0 !important; } html .Post-header .Avatar, html .PostUser .Avatar { margin-right: 8px; } html .App-drawer { border-radius: 0 24px 24px 0; } }
+// Ordinateur : en descendant, la barre du haut devenait transparente et se mélangeait au texte
+@media (min-width: 768px) { html .App.affix .App-header { background: var(--lz-page) !important; left: 0; right: 0; max-width: 1180px; margin: 0 auto; border-radius: 0 0 22px 22px; box-shadow: 0 6px 18px rgba(20,30,80,.25); } }
+@media (min-width: 768px) { html .App.affix #header, html .App.affix #header.App-header { background: var(--lz-page) !important; } }
+html .sideNav .App-primaryControl .Button, html .sideNav .Button.Button--primary, html .DiscussionPage-nav .App-primaryControl .Button { border-radius: 999px !important; }
+@media (max-width: 767px) { html .Page-sidebar { border: 0 !important; box-shadow: none !important; background: transparent !important; } html .DiscussionPage .Page-sidebar { margin: 0 !important; } }
+html .sideNav .Button.Button--primary:hover, html .DiscussionPage-nav .Button.Button--primary:hover { background: var(--lz-grad) !important; }
+html .sideNav .Button.Button--primary:hover *, html .DiscussionPage-nav .Button.Button--primary:hover * { color: #fff !important; }
+html .Bubble { color: #fff !important; } html .DiscussionListItem .fa-ellipsis-v, html .Badge .Badge-icon { color: inherit; } html .Badge--hidden { background: #5A6478 !important; }
