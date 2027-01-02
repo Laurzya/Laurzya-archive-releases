@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20270102-b.tar.gz
-SHA=09c532b3e5c5436a26c73449557cee1c2854a08543d7ce73024aa46365bd747d
+SITE=laurzya-site-20270102-c.tar.gz
+SHA=b90640199df4a11203e1872bf8bd6549f287084adf5fd2ae8211c21385fc33bb
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -84,6 +84,7 @@ grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "Laurzya Scan" "$WEB"/*
 grep -q "zya install laurzya-remote" "$WEB/telechargements.html" && grep -q '"rep.z2"' "$WEB/js/site.js" && echo "OK      commande zya dans la partie Debian" || { echo "PROBLEME : commande zya"; OK=0; }
 grep -q "est prévue prochainement" "$WEB/telechargements.html" && grep -q "\"sig.3\"" "$WEB/js/site.js" && echo "OK      signature Windows et macOS annoncée" || { echo "PROBLEME : phrase sur la signature"; OK=0; }
 grep -q "Pourquoi Laurzya ?" "$WEB/index.html" && grep -q "\"why.d\"" "$WEB/js/site.js" && [ "$(code img/pingouin.webp)" = 200 ] && echo "OK      accueil : Pourquoi Laurzya" || { echo "PROBLEME : Pourquoi Laurzya"; OK=0; }
+grep -q ">Voir le forum<" "$WEB/index.html" && ! grep -q "Voir le forum (" "$WEB/js/site.js" && echo "OK      forum ouvert" || { echo "PROBLEME : mention du forum"; OK=0; }
 if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
 echo
