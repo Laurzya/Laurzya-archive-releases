@@ -4,8 +4,8 @@
 # Lancer avec : sudo bash laurzya-site-mac.sh
 set -eu
 B=${B:-https://raw.githubusercontent.com/Laurzya/Laurzya-archive-releases/main/site}
-SITE=laurzya-site-20270102-a.tar.gz
-SHA=f916965bbccc1240edc9f8a3f24caa4a60439a60f78ee9b9945058e98fcfc82f
+SITE=laurzya-site-20270102-b.tar.gz
+SHA=09c532b3e5c5436a26c73449557cee1c2854a08543d7ce73024aa46365bd747d
 WEB=/var/www/laurzya
 # Applis données seulement sur demande : pas de bouton de téléchargement (même liste dans laurzya-controle.py)
 SUR_DEMANDE="mail"
@@ -83,6 +83,7 @@ if [ "$N" -ge 40 ] && [ "$(code SHA256SUMS.txt)" = 200 ] && (cd "$T" && sha256su
 grep -q "Laurzya Security" "$WEB/scan.html" && ! grep -q "Laurzya Scan" "$WEB"/*.html "$WEB/js/site.js" && echo "OK      Laurzya Security, sans l'ancien nom" || { echo "PROBLEME : ancien nom de Laurzya Security"; OK=0; }
 grep -q "zya install laurzya-remote" "$WEB/telechargements.html" && grep -q '"rep.z2"' "$WEB/js/site.js" && echo "OK      commande zya dans la partie Debian" || { echo "PROBLEME : commande zya"; OK=0; }
 grep -q "est prévue prochainement" "$WEB/telechargements.html" && grep -q "\"sig.3\"" "$WEB/js/site.js" && echo "OK      signature Windows et macOS annoncée" || { echo "PROBLEME : phrase sur la signature"; OK=0; }
+grep -q "Pourquoi Laurzya ?" "$WEB/index.html" && grep -q "\"why.d\"" "$WEB/js/site.js" && [ "$(code img/pingouin.webp)" = 200 ] && echo "OK      accueil : Pourquoi Laurzya" || { echo "PROBLEME : Pourquoi Laurzya"; OK=0; }
 if grep -qwiE "tu|toi|ton|ta|tes" "$WEB"/*.html || ! grep -q "Montez vos vidéos" "$WEB/studio.html"; then echo "PROBLEME : il reste du tutoiement sur le site"; OK=0; else echo "OK      site entièrement au vouvoiement"; fi
 if grep -qilF 'github.com' "$WEB"/*.html; then echo "PROBLEME : lien GitHub trouvé dans le site"; OK=0; else echo "OK      aucun lien GitHub"; fi
 echo
