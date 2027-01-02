@@ -5,6 +5,7 @@
 #  - Présentations, Installation, Entraide, Idées : les membres ouvrent des discussions et répondent. Annonces : ils répondent seulement.
 #  - les membres peuvent signaler un message
 #  - double authentification disponible (à activer ensuite dans les paramètres du compte)
+#  - les modérateurs peuvent masquer, modifier, verrouiller, épingler, déplacer, suspendre et traiter les signalements, sans accès aux réglages
 #  - 5 inscriptions par heure au plus depuis une même adresse, 60 par heure pour tout le forum
 # Au moindre échec, tout est remis comme avant. Peut être relancé sans risque.
 # Téléphone perdu (double authentification) : sudo bash laurzya-forum-ouvrir.sh perdu Laurzya
@@ -105,6 +106,10 @@ $db->transaction(function () use ($mode, $s, $ecrire, $tous) {
         $q = Permission::query()->where('group_id', $r['group_id'])->where('permission', $r['permission']);
         if (!$q->exists()) Permission::query()->insert(['group_id' => $r['group_id'], 'permission' => $r['permission']]);
     }
+    // 4 = modérateurs
+    foreach (['discussion.hide', 'discussion.hidePosts', 'discussion.editPosts', 'discussion.rename', 'discussion.lock', 'discussion.sticky', 'discussion.tag', 'discussion.viewFlags', 'user.suspend', "tag$a.discussion.hidePosts", "tag$a.discussion.lock", "tag$a.discussion.viewFlags"] as $p)
+        if (!Permission::query()->where('group_id', 4)->where('permission', $p)->exists()) Permission::query()->insert(['group_id' => 4, 'permission' => $p]);
+    echo "OK      droits des modérateurs\n";
     $s->set('laurzya.droits_fermes', '[]');
     $s->set('allow_sign_up', '1');
     $s->set('welcome_title', 'Bienvenue sur le forum Laurzya Linux');
